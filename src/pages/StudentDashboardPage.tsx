@@ -66,7 +66,12 @@ export const StudentDashboardPage: React.FC = () => {
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
         <div>
           <h1 style={{ marginBottom: '0.25rem' }}>
-            Welcome back, {profile?.full_name || user?.email?.split('@')[0] || 'Aspirant'}
+            Welcome back,{' '}
+            {profile?.full_name ||
+              (user?.user_metadata?.full_name as string | undefined) ||
+              (user?.user_metadata?.name as string | undefined) ||
+              user?.email?.split('@')[0] ||
+              'Aspirant'}
           </h1>
           <p style={{ margin: 0, fontSize: '0.92rem' }}>
             {profile?.target_year ? `Target: JEE Main ${profile.target_year} • ` : ''}

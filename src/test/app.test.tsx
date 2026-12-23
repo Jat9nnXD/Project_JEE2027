@@ -78,7 +78,7 @@ describe('I18nProvider', () => {
 });
 
 describe('LandingPage', () => {
-  it('renders JEE CBT headline, tagline, and legal links', () => {
+  it('renders Easy Learns headline, tagline, and legal links', () => {
     localStorage.clear();
     render(
       <ThemeProvider>

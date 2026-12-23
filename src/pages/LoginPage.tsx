@@ -40,7 +40,7 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="container" style={{ maxWidth: '440px', paddingTop: '2.5rem' }}>
       <div className="card">
-        <h1 style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>Log In to JEE CBT</h1>
+        <h1 style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>Log In to Easy Learns</h1>
         <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem' }}>
           Access your mock tests, practice sets, and performance analytics.
         </p>

@@ -4,7 +4,7 @@ import type { TranslationDict } from '../en/common';
 // Note: Mathematical expressions, formulas, and source question text are never auto-translated.
 export const hi: TranslationDict = {
   brand: {
-    name: 'JEE CBT',
+    name: 'Easy Learns',
     tagline: 'वास्तविक परीक्षा की तरह अभ्यास करें।',
     disclaimer:
       'JEE Main Paper 1 (B.E./B.Tech.) के लिए स्वतंत्र अभ्यास मंच। NTA से आधिकारिक रूप से संबद्ध नहीं है।',

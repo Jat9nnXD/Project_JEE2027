@@ -61,7 +61,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             </button>
           )}
           <Link to={user ? '/dashboard' : '/'} className={styles.brandLink}>
-            <span className={styles.brandMark}>JC</span>
+            <span className={styles.brandMark}>EL</span>
             <span>{t.brand.name}</span>
           </Link>
         </div>

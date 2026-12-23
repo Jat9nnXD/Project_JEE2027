@@ -1,6 +1,6 @@
 export const en = {
   brand: {
-    name: 'JEE CBT',
+    name: 'Easy Learns',
     tagline: 'Practice Like the Real Examination.',
     disclaimer:
       'Independent examination practice platform for JEE Main Paper 1 (B.E./B.Tech.). Not officially affiliated with NTA.',

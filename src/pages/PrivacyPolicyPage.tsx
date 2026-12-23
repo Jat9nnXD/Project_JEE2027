@@ -9,7 +9,7 @@ export const PrivacyPolicyPage: React.FC = () => (
       </p>
       <h3>1. Information We Collect</h3>
       <p>
-        JEE CBT collects only the information necessary to provide your examination practice
+        Easy Learns collects only the information necessary to provide your examination practice
         account: your name, email address, target examination year, test attempts, responses,
         results, and bookmarked questions.
       </p>

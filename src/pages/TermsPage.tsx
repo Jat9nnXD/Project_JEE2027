@@ -9,7 +9,7 @@ export const TermsPage: React.FC = () => (
       </p>
       <h3>1. Independent Practice Platform</h3>
       <p>
-        JEE CBT is a free, independent Computer-Based Test practice platform for JEE Main Paper 1
+        Easy Learns is a free, independent Computer-Based Test practice platform for JEE Main Paper 1
         (B.E./B.Tech.) aspirants. It is not officially affiliated with, endorsed by, or connected
         to the National Testing Agency (NTA).
       </p>
@@ -20,7 +20,7 @@ export const TermsPage: React.FC = () => (
       </p>
       <h3>3. Score &amp; Percentile Disclaimer</h3>
       <p>
-        Scores are calculated according to the configured test marking scheme. JEE CBT does not
+        Scores are calculated according to the configured test marking scheme. Easy Learns does not
         predict official NTA percentiles, as official normalization depends on multi-shift
         candidate cohorts.
       </p>
