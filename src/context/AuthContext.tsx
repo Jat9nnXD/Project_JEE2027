@@ -1,0 +1,186 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { Session, User } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import type { Profile } from '../types/database';
+
+interface AuthContextValue {
+  user: User | null;
+  session: Session | null;
+  profile: Profile | null;
+  loading: boolean;
+  isConfigured: boolean;
+  isAdmin: boolean;
+  signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    fullName: string,
+    targetYear?: number
+  ) => Promise<{ error: string | null; needsVerification?: boolean }>;
+  signInWithGoogle: () => Promise<{ error: string | null }>;
+  sendPasswordReset: (email: string) => Promise<{ error: string | null }>;
+  updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
+  signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const fetchProfile = useCallback(async (userId: string) => {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (!error && data) {
+      setProfile(data as Profile);
+    } else {
+      setProfile(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+
+    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+      if (!active) return;
+      setSession(currentSession);
+      setUser(currentSession?.user ?? null);
+      if (currentSession?.user) {
+        fetchProfile(currentSession.user.id).finally(() => {
+          if (active) setLoading(false);
+        });
+      } else {
+        setLoading(false);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+      if (nextSession?.user) {
+        fetchProfile(nextSession.user.id);
+      } else {
+        setProfile(null);
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [fetchProfile]);
+
+  const signInWithEmail = async (email: string, password: string) => {
+    if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return { error: error ? error.message : null };
+  };
+
+  const signUpWithEmail = async (
+    email: string,
+    password: string,
+    fullName: string,
+    targetYear?: number
+  ) => {
+    if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/dashboard`,
+        data: {
+          full_name: fullName,
+          target_year: targetYear ?? null,
+        },
+      },
+    });
+    if (error) return { error: error.message };
+    // Never assign role here; DB trigger always assigns 'student'
+    return {
+      error: null,
+      needsVerification: !data.session,
+    };
+  };
+
+  const signInWithGoogle = async () => {
+    if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/dashboard`,
+      },
+    });
+    return { error: error ? error.message : null };
+  };
+
+  const sendPasswordReset = async (email: string) => {
+    if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    return { error: error ? error.message : null };
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    return { error: error ? error.message : null };
+  };
+
+  const signOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setProfile(null);
+    setUser(null);
+    setSession(null);
+  };
+
+  const refreshProfile = async () => {
+    if (user) await fetchProfile(user.id);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+        profile,
+        loading,
+        isConfigured: isSupabaseConfigured,
+        isAdmin: profile?.role === 'admin',
+        signInWithEmail,
+        signUpWithEmail,
+        signInWithGoogle,
+        sendPasswordReset,
+        updatePassword,
+        signOut,
+        refreshProfile,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
+}

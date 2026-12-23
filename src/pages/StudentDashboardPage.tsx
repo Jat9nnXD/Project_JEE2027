@@ -1,0 +1,267 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
+import type { Result } from '../types/database';
+
+interface ResultWithTest extends Result {
+  tests?: { title: string; category: string } | null;
+}
+
+export const StudentDashboardPage: React.FC = () => {
+  const { user, profile } = useAuth();
+  const [results, setResults] = useState<ResultWithTest[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!supabase || !user) {
+      setLoading(false);
+      return;
+    }
+    supabase
+      .from('results')
+      .select('*, tests(title, category)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(20)
+      .then(({ data }) => {
+        setResults((data as ResultWithTest[]) ?? []);
+        setLoading(false);
+      });
+  }, [user]);
+
+  const totalTests = results.length;
+  const bestScore = totalTests > 0 ? Math.max(...results.map((r) => Number(r.total_score))) : 0;
+  const avgScore =
+    totalTests > 0
+      ? Math.round((results.reduce((s, r) => s + Number(r.total_score), 0) / totalTests) * 10) / 10
+      : 0;
+  const avgAccuracy =
+    totalTests > 0
+      ? Math.round(
+          (results.reduce((s, r) => s + Number(r.accuracy_percent), 0) / totalTests) * 10
+        ) / 10
+      : 0;
+  const totalQuestionsAttempted = results.reduce(
+    (s, r) => s + r.correct_count + r.incorrect_count,
+    0
+  );
+
+  // Subject aggregates for bar chart
+  const subjectTotals: Record<string, { score: number; max: number }> = {};
+  for (const r of results) {
+    for (const [subj, data] of Object.entries(r.subject_breakdown || {})) {
+      if (!subjectTotals[subj]) subjectTotals[subj] = { score: 0, max: 0 };
+      subjectTotals[subj].score += Number(data.score || 0);
+      subjectTotals[subj].max += Number(data.max_marks || 0);
+    }
+  }
+
+  const chronological = [...results].reverse().slice(-10);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      {/* Welcome */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
+        <div>
+          <h1 style={{ marginBottom: '0.25rem' }}>
+            Welcome back, {profile?.full_name || user?.email?.split('@')[0] || 'Aspirant'}
+          </h1>
+          <p style={{ margin: 0, fontSize: '0.92rem' }}>
+            {profile?.target_year ? `Target: JEE Main ${profile.target_year} • ` : ''}
+            Track your real examination attempts and subject accuracy.
+          </p>
+        </div>
+        <Link to="/tests" className="btn btn-primary">
+          <span>Start a Mock Test</span>
+          <ArrowRight size={16} />
+        </Link>
+      </div>
+
+      {/* Stats Grid */}
+      {loading ? (
+        <div className="grid-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="card">
+              <div className="skeleton" style={{ height: '1rem', width: '50%', marginBottom: '0.5rem' }} />
+              <div className="skeleton" style={{ height: '2rem', width: '35%' }} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid-4">
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Total Tests Attempted</div>
+            <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.3rem' }}>{totalTests}</div>
+          </div>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Best Score</div>
+            <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.3rem' }}>
+              {totalTests > 0 ? bestScore : '—'}
+            </div>
+          </div>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Average Score / Accuracy</div>
+            <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.3rem' }}>
+              {totalTests > 0 ? `${avgScore} (${avgAccuracy}%)` : '—'}
+            </div>
+          </div>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Questions Attempted</div>
+            <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.3rem' }}>
+              {totalQuestionsAttempted}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Actions */}
+      <div className="card">
+        <h2 style={{ fontSize: '1.05rem', marginBottom: '0.85rem' }}>Quick Actions</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <Link to="/tests" className="btn btn-secondary">
+            <FileText size={16} /> Full-Length Mock Test
+          </Link>
+          <Link to="/pyqs" className="btn btn-secondary">
+            <BookOpen size={16} /> Previous Year Papers
+          </Link>
+          <Link to="/practice/subject" className="btn btn-secondary">
+            <Layers size={16} /> Subject Practice
+          </Link>
+          <Link to="/practice/chapter" className="btn btn-secondary">
+            <Layers size={16} /> Chapter Practice
+          </Link>
+          <Link to="/bookmarks" className="btn btn-secondary">
+            <Bookmark size={16} /> Bookmarked Questions
+          </Link>
+        </div>
+      </div>
+
+      {/* Performance Charts & Recent Activity */}
+      {totalTests === 0 && !loading ? (
+        <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
+          <TrendingUp size={32} color="var(--text-muted)" style={{ marginBottom: '0.75rem' }} />
+          <h3>No Examination Attempts Yet</h3>
+          <p style={{ maxWidth: '480px', margin: '0 auto 1.25rem' }}>
+            Complete your first mock test or previous-year paper to unlock score progression,
+            subject-wise breakdowns, and accuracy trends.
+          </p>
+          <Link to="/tests" className="btn btn-primary">
+            Browse Mock Tests
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="grid-2">
+            {/* Score Progression SVG */}
+            <div className="card">
+              <div className="card-header">
+                <h3 style={{ margin: 0 }}>Score Progression (Last 10)</h3>
+              </div>
+              {chronological.length > 0 && (
+                <svg viewBox="0 0 360 150" style={{ width: '100%', height: '160px' }} role="img" aria-label="Score progression chart">
+                  <line x1="30" y1="125" x2="345" y2="125" stroke="var(--border-strong)" strokeWidth="1" />
+                  <line x1="30" y1="15" x2="30" y2="125" stroke="var(--border-strong)" strokeWidth="1" />
+                  {(() => {
+                    const maxM = Math.max(...chronological.map((c) => Number(c.max_marks) || 300), 100);
+                    const stepX = chronological.length > 1 ? 300 / (chronological.length - 1) : 0;
+                    const pts = chronological.map((c, idx) => {
+                      const x = 35 + idx * stepX;
+                      const ratio = Math.max(0, Math.min(1, Number(c.total_score) / maxM));
+                      const y = 120 - ratio * 100;
+                      return `${x},${y}`;
+                    });
+                    return (
+                      <>
+                        {pts.length > 1 && (
+                          <polyline
+                            fill="none"
+                            stroke="var(--accent-primary)"
+                            strokeWidth="2.5"
+                            points={pts.join(' ')}
+                          />
+                        )}
+                        {chronological.map((c, idx) => {
+                          const x = 35 + idx * stepX;
+                          const ratio = Math.max(0, Math.min(1, Number(c.total_score) / maxM));
+                          const y = 120 - ratio * 100;
+                          return (
+                            <circle key={c.id} cx={x} cy={y} r="4" fill="var(--accent-primary)">
+                              <title>{`${c.tests?.title || 'Test'}: ${c.total_score}/${c.max_marks}`}</title>
+                            </circle>
+                          );
+                        })}
+                      </>
+                    );
+                  })()}
+                </svg>
+              )}
+            </div>
+
+            {/* Subject-wise Performance */}
+            <div className="card">
+              <div className="card-header">
+                <h3 style={{ margin: 0 }}>Subject-wise Performance</h3>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                {Object.entries(subjectTotals).map(([subj, stats]) => {
+                  const pct = stats.max > 0 ? Math.max(0, Math.round((stats.score / stats.max) * 100)) : 0;
+                  return (
+                    <div key={subj}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', marginBottom: '0.25rem' }}>
+                        <strong>{subj}</strong>
+                        <span>{stats.score} / {stats.max} ({pct}%)</span>
+                      </div>
+                      <div style={{ height: '10px', backgroundColor: 'var(--bg-muted)', borderRadius: '4px', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${pct}%`, backgroundColor: 'var(--accent-primary)' }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          <div className="card">
+            <div className="card-header">
+              <h3 style={{ margin: 0 }}>Recent Activity</h3>
+              <Link to="/history" style={{ fontSize: '0.85rem' }}>View all</Link>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Test Name</th>
+                    <th>Date</th>
+                    <th>Score</th>
+                    <th>Accuracy</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.slice(0, 5).map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.tests?.title ?? 'JEE CBT Test'}</td>
+                      <td>{new Date(r.created_at).toLocaleDateString()}</td>
+                      <td>
+                        <strong>{r.total_score}</strong> / {r.max_marks}
+                      </td>
+                      <td>{r.accuracy_percent}%</td>
+                      <td>
+                        <Link to={`/results/${r.attempt_id}`} className="btn btn-secondary btn-sm">
+                          View Result
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
