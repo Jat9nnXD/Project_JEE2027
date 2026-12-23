@@ -10,6 +10,7 @@ interface AuthContextValue {
   loading: boolean;
   isConfigured: boolean;
   isAdmin: boolean;
+  googleEnabled: boolean;
   signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
   signUpWithEmail: (
     email: string,
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [googleEnabled, setGoogleEnabled] = useState<boolean>(false);
 
   const fetchProfile = useCallback(async (userId: string) => {
     if (!supabase) return;
@@ -54,6 +56,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let active = true;
+
+    const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+    const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+    if (url && anon) {
+      fetch(`${url}/auth/v1/settings`, { headers: { apikey: anon } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((settings) => {
+          if (active && settings?.external) {
+            setGoogleEnabled(Boolean(settings.external.google));
+          }
+        })
+        .catch(() => {
+          // Ignore network error; default false
+        });
+    }
 
     supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
       if (!active) return;
@@ -121,6 +138,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = async () => {
     if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+    if (!googleEnabled) {
+      return {
+        error:
+          'Google Sign-In is not enabled on Supabase yet. Please use Email & Password, or enable Google OAuth in Supabase Dashboard.',
+      };
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -165,6 +188,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         isConfigured: isSupabaseConfigured,
         isAdmin: profile?.role === 'admin',
+        googleEnabled,
         signInWithEmail,
         signUpWithEmail,
         signInWithGoogle,

@@ -152,7 +152,11 @@ export const RegisterPage: React.FC = () => {
           type="button"
           className="btn btn-secondary"
           style={{ width: '100%' }}
-          onClick={() => signInWithGoogle()}
+          onClick={async () => {
+            setErrorMsg(null);
+            const { error } = await signInWithGoogle();
+            if (error) setErrorMsg(error);
+          }}
           disabled={!isConfigured}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
