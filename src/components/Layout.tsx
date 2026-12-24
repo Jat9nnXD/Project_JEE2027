@@ -79,22 +79,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (!user) {
-      setPendingPlannerTasks([]);
-      return;
-    }
-    try {
-      const raw = localStorage.getItem(`easy_learns_planner_${user.id}`);
-      if (!raw) {
+    if (!user) return;
+    const id = requestAnimationFrame(() => {
+      try {
+        const raw = localStorage.getItem(`easy_learns_planner_${user.id}`);
+        if (!raw) {
+          setPendingPlannerTasks([]);
+          return;
+        }
+        const parsed = JSON.parse(raw) as { tasks?: PlannerTaskPreview[] };
+        const pending = (parsed.tasks ?? []).filter((item) => !item.completed).slice(0, 3);
+        setPendingPlannerTasks(pending);
+      } catch {
         setPendingPlannerTasks([]);
-        return;
       }
-      const parsed = JSON.parse(raw) as { tasks?: PlannerTaskPreview[] };
-      const pending = (parsed.tasks ?? []).filter((item) => !item.completed).slice(0, 3);
-      setPendingPlannerTasks(pending);
-    } catch {
-      setPendingPlannerTasks([]);
-    }
+    });
+    return () => cancelAnimationFrame(id);
   }, [user, notifOpen]);
 
   const toggleSidebarCollapse = () => {
@@ -282,7 +282,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                     <button
                       type="button"
                       className={styles.dropdownItem}
-                      style={{ color: 'var(--danger-text)' }}
+                      style={{ color: 'var(--status-danger)' }}
                       onClick={handleLogout}
                     >
                       <LogOut size={15} />

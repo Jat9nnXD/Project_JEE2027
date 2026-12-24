@@ -9,10 +9,10 @@ interface ResultEntry {
   attempt_id: string;
   total_score: number;
   max_marks: number;
-  accuracy_pct: number;
+  accuracy_percent: number;
   correct_count: number;
   incorrect_count: number;
-  calculated_at: string;
+  created_at: string;
   tests: {
     title: string;
     category: string;
@@ -22,18 +22,16 @@ interface ResultEntry {
 export const LeaderboardPage: React.FC = () => {
   const { user, profile } = useAuth();
   const [results, setResults] = useState<ResultEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(supabase && user));
 
   useEffect(() => {
     const loadResults = async () => {
       const client = supabase;
-      if (!client || !user) {
-        setLoading(false);
-        return;
-      }
+      if (!client || !user) return;
+
       const { data } = await client
         .from('results')
-        .select('id, attempt_id, total_score, max_marks, accuracy_pct, correct_count, incorrect_count, calculated_at, tests(title, category)')
+        .select('id, attempt_id, total_score, max_marks, accuracy_percent, correct_count, incorrect_count, created_at, tests(title, category)')
         .eq('user_id', user.id)
         .order('total_score', { ascending: false })
         .limit(25);
@@ -54,14 +52,14 @@ export const LeaderboardPage: React.FC = () => {
       ? Math.round(results.reduce((acc, r) => acc + Number(r.total_score), 0) / results.length)
       : 0;
   const bestAccuracy =
-    results.length > 0 ? Math.max(...results.map((r) => Number(r.accuracy_pct))).toFixed(1) : '0.0';
+    results.length > 0 ? Math.max(...results.map((r) => Number(r.accuracy_percent))).toFixed(1) : '0.0';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <div className="page-header">
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
         <div>
-          <h1 className="page-title">Leaderboard &amp; Personal Rankings</h1>
-          <p className="page-subtitle">
+          <h1 style={{ marginBottom: '0.25rem' }}>Leaderboard &amp; Personal Rankings</h1>
+          <p style={{ margin: 0, fontSize: '0.92rem' }}>
             Your verified top scores and personal best performances across attempted tests.
           </p>
         </div>
@@ -81,32 +79,38 @@ export const LeaderboardPage: React.FC = () => {
       </div>
 
       <div className="grid-3">
-        <div className="stat-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500 }}>
             <Trophy size={16} style={{ color: 'var(--accent-primary)' }} />
-            <span className="stat-label">Personal Best Score</span>
+            <span>Personal Best Score</span>
           </div>
-          <span className="stat-value">{loading ? '...' : bestScore}</span>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+            {loading ? '...' : bestScore}
+          </div>
         </div>
-        <div className="stat-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500 }}>
             <Award size={16} style={{ color: 'var(--accent-primary)' }} />
-            <span className="stat-label">Average Score</span>
+            <span>Average Score</span>
           </div>
-          <span className="stat-value">{loading ? '...' : avgScore}</span>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+            {loading ? '...' : avgScore}
+          </div>
         </div>
-        <div className="stat-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500 }}>
             <Target size={16} style={{ color: 'var(--accent-primary)' }} />
-            <span className="stat-label">Best Accuracy</span>
+            <span>Best Accuracy</span>
           </div>
-          <span className="stat-value">{loading ? '...' : `${bestAccuracy}%`}</span>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+            {loading ? '...' : `${bestAccuracy}%`}
+          </div>
         </div>
       </div>
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1.02rem', fontWeight: 600 }}>
+          <h2 style={{ fontSize: '1.02rem', fontWeight: 600, margin: 0 }}>
             Top Attempt Rankings — {profile?.full_name || 'Candidate'}
           </h2>
           <span className="badge badge-neutral">{results.length} attempts</span>
@@ -124,8 +128,8 @@ export const LeaderboardPage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="table">
+          <div className="table-wrap">
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>Rank</th>
@@ -141,7 +145,7 @@ export const LeaderboardPage: React.FC = () => {
                 {results.map((entry, idx) => (
                   <tr key={entry.id}>
                     <td>
-                      <span className={`badge ${idx === 0 ? 'badge-accent' : 'badge-neutral'}`}>
+                      <span className={`badge ${idx === 0 ? 'badge-info' : 'badge-neutral'}`}>
                         #{idx + 1}
                       </span>
                     </td>
@@ -149,12 +153,12 @@ export const LeaderboardPage: React.FC = () => {
                     <td style={{ textTransform: 'capitalize' }}>
                       {(entry.tests?.category || 'mock').replace(/_/g, ' ')}
                     </td>
-                    <td style={{ fontWeight: 600 }}>
+                    <td className="tabular-nums" style={{ fontWeight: 600 }}>
                       {entry.total_score} / {entry.max_marks}
                     </td>
-                    <td>{Number(entry.accuracy_pct).toFixed(1)}%</td>
+                    <td className="tabular-nums">{Number(entry.accuracy_percent).toFixed(1)}%</td>
                     <td style={{ color: 'var(--text-muted)', fontSize: '0.84rem' }}>
-                      {new Date(entry.calculated_at).toLocaleDateString()}
+                      {new Date(entry.created_at).toLocaleDateString()}
                     </td>
                     <td>
                       <Link to={`/results/${entry.attempt_id}`} className="btn btn-ghost btn-sm">

@@ -50,40 +50,41 @@ const DEFAULT_GOALS: SubjectGoals = {
   Mathematics: 30,
 };
 
+function readPlannerStorage(storageKey: string | null): PlannerStorage {
+  if (!storageKey) return { tasks: [], goals: DEFAULT_GOALS };
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return { tasks: [], goals: DEFAULT_GOALS };
+    const parsed = JSON.parse(raw) as Partial<PlannerStorage>;
+    return {
+      tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+      goals: parsed.goals
+        ? {
+            Physics: Number(parsed.goals.Physics) || 30,
+            Chemistry: Number(parsed.goals.Chemistry) || 30,
+            Mathematics: Number(parsed.goals.Mathematics) || 30,
+          }
+        : DEFAULT_GOALS,
+    };
+  } catch {
+    return { tasks: [], goals: DEFAULT_GOALS };
+  }
+}
+
 export const StudyPlannerPage: React.FC = () => {
   const { user } = useAuth();
   const { showToast } = useToast();
   const storageKey = user ? `easy_learns_planner_${user.id}` : null;
 
-  const [tasks, setTasks] = useState<PlannerTask[]>([]);
-  const [goals, setGoals] = useState<SubjectGoals>(DEFAULT_GOALS);
+  const [tasks, setTasks] = useState<PlannerTask[]>(() => readPlannerStorage(storageKey).tasks);
+  const [goals, setGoals] = useState<SubjectGoals>(() => readPlannerStorage(storageKey).goals);
   const [upcomingTests, setUpcomingTests] = useState<UpcomingTestRow[]>([]);
-  const [loadingTests, setLoadingTests] = useState(true);
+  const [loadingTests, setLoadingTests] = useState(() => Boolean(supabase));
 
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState<PlannerTask['subject']>('Physics');
   const [kind, setKind] = useState<PlannerTask['kind']>('daily');
   const [dueDate, setDueDate] = useState(() => new Date().toISOString().slice(0, 10));
-
-  useEffect(() => {
-    if (!storageKey) return;
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<PlannerStorage>;
-        setTasks(Array.isArray(parsed.tasks) ? parsed.tasks : []);
-        if (parsed.goals) {
-          setGoals({
-            Physics: Number(parsed.goals.Physics) || 30,
-            Chemistry: Number(parsed.goals.Chemistry) || 30,
-            Mathematics: Number(parsed.goals.Mathematics) || 30,
-          });
-        }
-      }
-    } catch {
-      // Ignore malformed local storage
-    }
-  }, [storageKey]);
 
   const persist = (nextTasks: PlannerTask[], nextGoals: SubjectGoals) => {
     if (!storageKey) return;
@@ -98,10 +99,7 @@ export const StudyPlannerPage: React.FC = () => {
   useEffect(() => {
     const loadTests = async () => {
       const client = supabase;
-      if (!client) {
-        setLoadingTests(false);
-        return;
-      }
+      if (!client) return;
       const { data } = await client
         .from('tests')
         .select('id, title, category, duration_minutes, total_marks, total_questions')
@@ -162,10 +160,10 @@ export const StudyPlannerPage: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <div className="page-header">
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
         <div>
-          <h1 className="page-title">Study Planner</h1>
-          <p className="page-subtitle">
+          <h1 style={{ marginBottom: '0.25rem' }}>Study Planner</h1>
+          <p style={{ margin: 0, fontSize: '0.92rem' }}>
             Organize daily JEE Main targets, subject question goals, and chapter revisions.
           </p>
         </div>
@@ -189,9 +187,9 @@ export const StudyPlannerPage: React.FC = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <CalendarCheck size={18} style={{ color: 'var(--accent-primary)' }} />
-            <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>Study Progress Overview</h2>
+            <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Study Progress Overview</h2>
           </div>
-          <span className="badge badge-accent">
+          <span className="badge badge-info">
             {completedCount} / {tasks.length} tasks completed ({progressPct}%)
           </span>
         </div>
@@ -218,7 +216,7 @@ export const StudyPlannerPage: React.FC = () => {
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem' }}>
           <Target size={18} style={{ color: 'var(--accent-primary)' }} />
-          <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>Subject-wise Daily Question Goals</h2>
+          <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Subject-wise Daily Question Goals</h2>
         </div>
         <div className="grid-3">
           {(['Physics', 'Chemistry', 'Mathematics'] as const).map((sub) => {
@@ -240,7 +238,7 @@ export const StudyPlannerPage: React.FC = () => {
                     {subDone}/{subTasks.length} tasks
                   </span>
                 </div>
-                <label className="label" htmlFor={`goal-${sub}`} style={{ fontSize: '0.78rem' }}>
+                <label className="form-label" htmlFor={`goal-${sub}`} style={{ fontSize: '0.78rem', display: 'block', marginBottom: '0.35rem' }}>
                   Target questions / day
                 </label>
                 <input
@@ -248,7 +246,7 @@ export const StudyPlannerPage: React.FC = () => {
                   type="number"
                   min={0}
                   max={200}
-                  className="input"
+                  className="form-input"
                   value={goals[sub]}
                   onChange={(e) => updateGoal(sub, Number(e.target.value))}
                 />
@@ -273,24 +271,24 @@ export const StudyPlannerPage: React.FC = () => {
           }}
         >
           <div style={{ gridColumn: 'span 2 / auto' }}>
-            <label className="label" htmlFor="planner-title">
+            <label className="form-label" htmlFor="planner-title" style={{ display: 'block', marginBottom: '0.35rem' }}>
               Task or Chapter Topic
             </label>
             <input
               id="planner-title"
-              className="input"
+              className="form-input"
               placeholder="e.g. Solve 25 Electrostatics PYQs"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
           <div>
-            <label className="label" htmlFor="planner-subject">
+            <label className="form-label" htmlFor="planner-subject" style={{ display: 'block', marginBottom: '0.35rem' }}>
               Subject
             </label>
             <select
               id="planner-subject"
-              className="select"
+              className="form-select"
               value={subject}
               onChange={(e) => setSubject(e.target.value as PlannerTask['subject'])}
             >
@@ -301,12 +299,12 @@ export const StudyPlannerPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="planner-kind">
+            <label className="form-label" htmlFor="planner-kind" style={{ display: 'block', marginBottom: '0.35rem' }}>
               Category
             </label>
             <select
               id="planner-kind"
-              className="select"
+              className="form-select"
               value={kind}
               onChange={(e) => setKind(e.target.value as PlannerTask['kind'])}
             >
@@ -315,13 +313,13 @@ export const StudyPlannerPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="label" htmlFor="planner-date">
+            <label className="form-label" htmlFor="planner-date" style={{ display: 'block', marginBottom: '0.35rem' }}>
               Target Date
             </label>
             <input
               id="planner-date"
               type="date"
-              className="input"
+              className="form-input"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
             />
@@ -337,11 +335,11 @@ export const StudyPlannerPage: React.FC = () => {
         {/* Daily Targets */}
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
-            <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>Daily Study Targets</h2>
+            <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Daily Study Targets</h2>
             <span className="badge badge-neutral">{dailyTasks.length}</span>
           </div>
           {dailyTasks.length === 0 ? (
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>
               No daily targets yet. Add your first study target above.
             </p>
           ) : (
@@ -378,7 +376,7 @@ export const StudyPlannerPage: React.FC = () => {
                     }}
                   >
                     {task.completed ? (
-                      <CheckCircle2 size={18} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
+                      <CheckCircle2 size={18} style={{ color: 'var(--status-success)', flexShrink: 0 }} />
                     ) : (
                       <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                     )}
@@ -417,12 +415,12 @@ export const StudyPlannerPage: React.FC = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <BookMarked size={17} style={{ color: 'var(--accent-primary)' }} />
-              <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>Revision Schedule</h2>
+              <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Revision Schedule</h2>
             </div>
             <span className="badge badge-neutral">{revisionTasks.length}</span>
           </div>
           {revisionTasks.length === 0 ? (
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>
               No revision topics scheduled. Switch Category to &ldquo;Revision Schedule&rdquo; to plan chapter revisions.
             </p>
           ) : (
@@ -459,7 +457,7 @@ export const StudyPlannerPage: React.FC = () => {
                     }}
                   >
                     {task.completed ? (
-                      <CheckCircle2 size={18} style={{ color: 'var(--success-text)', flexShrink: 0 }} />
+                      <CheckCircle2 size={18} style={{ color: 'var(--status-success)', flexShrink: 0 }} />
                     ) : (
                       <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                     )}
@@ -497,7 +495,7 @@ export const StudyPlannerPage: React.FC = () => {
       {/* Upcoming Published Mock Tests */}
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.9rem' }}>
-          <h2 style={{ fontSize: '1rem', fontWeight: 600 }}>Recommended Upcoming Tests</h2>
+          <h2 style={{ fontSize: '1rem', fontWeight: 600, margin: 0 }}>Recommended Upcoming Tests</h2>
           <Link to="/tests" style={{ fontSize: '0.85rem', fontWeight: 500 }}>
             View All Tests
           </Link>
@@ -505,7 +503,7 @@ export const StudyPlannerPage: React.FC = () => {
         {loadingTests ? (
           <div className="skeleton" style={{ height: 72 }} />
         ) : upcomingTests.length === 0 ? (
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>
             No published tests found in the database yet.
           </p>
         ) : (

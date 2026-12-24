@@ -22,28 +22,27 @@ export const StudentDashboardPage: React.FC = () => {
   const [results, setResults] = useState<ResultWithTest[]>([]);
   const [upcomingMock, setUpcomingMock] = useState<UpcomingMock | null>(null);
   const [plannerProgress, setPlannerProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(supabase && user));
 
   useEffect(() => {
     const client = supabase;
-    if (!client || !user) {
-      setLoading(false);
-      return;
-    }
+    if (!client || !user) return;
 
-    try {
-      const raw = localStorage.getItem(`easy_learns_planner_${user.id}`);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { tasks?: Array<{ completed?: boolean }> };
-        const allTasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
-        setPlannerProgress({
-          done: allTasks.filter((t) => Boolean(t.completed)).length,
-          total: allTasks.length,
-        });
+    const rafId = requestAnimationFrame(() => {
+      try {
+        const raw = localStorage.getItem(`easy_learns_planner_${user.id}`);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { tasks?: Array<{ completed?: boolean }> };
+          const allTasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+          setPlannerProgress({
+            done: allTasks.filter((t) => Boolean(t.completed)).length,
+            total: allTasks.length,
+          });
+        }
+      } catch {
+        // Ignore storage errors
       }
-    } catch {
-      // Ignore storage errors
-    }
+    });
 
     Promise.all([
       client
@@ -64,6 +63,8 @@ export const StudentDashboardPage: React.FC = () => {
       setUpcomingMock(firstTest);
       setLoading(false);
     });
+
+    return () => cancelAnimationFrame(rafId);
   }, [user]);
 
   const totalTests = results.length;
@@ -255,7 +256,7 @@ export const StudentDashboardPage: React.FC = () => {
             <div key={subj} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
                 <h3 style={{ fontSize: '0.96rem', margin: 0 }}>{subj}</h3>
-                <span className="badge badge-accent">{entry ? `${pct}%` : 'No data'}</span>
+                <span className="badge badge-info">{entry ? `${pct}%` : 'No data'}</span>
               </div>
               <div style={{ height: 7, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginBottom: '0.45rem' }}>
                 <div style={{ height: '100%', width: `${pct}%`, backgroundColor: 'var(--accent-primary)' }} />

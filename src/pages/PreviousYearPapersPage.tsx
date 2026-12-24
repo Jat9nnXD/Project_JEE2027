@@ -29,7 +29,7 @@ export const PreviousYearPapersPage: React.FC = () => {
   // Official PYQ Papers state
   const [exams, setExams] = useState<OfficialExamRow[]>([]);
   const [yearFilter, setYearFilter] = useState<string>('all');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(supabase));
 
   // Searchable Question Bank state
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -50,10 +50,7 @@ export const PreviousYearPapersPage: React.FC = () => {
 
   useEffect(() => {
     const client = supabase;
-    if (!client) {
-      setLoading(false);
-      return;
-    }
+    if (!client) return;
     client
       .from('exams')
       .select('*, question_sources(source_name, official_url, license_note)')
@@ -70,7 +67,6 @@ export const PreviousYearPapersPage: React.FC = () => {
     const client = supabase;
     if (!client) return;
 
-    setBankLoading(true);
     const queries = [
       client.from('subjects').select('*').order('display_order'),
       client.from('chapters').select('*').order('display_order'),
@@ -162,7 +158,10 @@ export const PreviousYearPapersPage: React.FC = () => {
         <button
           type="button"
           className={`btn ${activeTab === 'bank' ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setActiveTab('bank')}
+          onClick={() => {
+            if (!bankLoaded && supabase) setBankLoading(true);
+            setActiveTab('bank');
+          }}
         >
           <BookOpen size={16} />
           <span>Searchable Question Bank</span>

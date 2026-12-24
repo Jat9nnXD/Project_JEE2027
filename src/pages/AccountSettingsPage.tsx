@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, LogOut } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -18,6 +18,22 @@ const DEFAULT_PREFS: NotificationPrefs = {
   examTimerWarnings: true,
 };
 
+function readNotifPrefs(prefsKey: string | null): NotificationPrefs {
+  if (!prefsKey) return DEFAULT_PREFS;
+  try {
+    const raw = localStorage.getItem(prefsKey);
+    if (!raw) return DEFAULT_PREFS;
+    const parsed = JSON.parse(raw) as Partial<NotificationPrefs>;
+    return {
+      dailyStudyReminders: parsed.dailyStudyReminders ?? true,
+      mockTestAlerts: parsed.mockTestAlerts ?? true,
+      examTimerWarnings: parsed.examTimerWarnings ?? true,
+    };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
 export const AccountSettingsPage: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useI18n();
@@ -25,28 +41,10 @@ export const AccountSettingsPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
+  const prefsKey = user ? `easy_learns_notif_prefs_${user.id}` : null;
   const [newPassword, setNewPassword] = useState('');
   const [updating, setUpdating] = useState(false);
-  const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_PREFS);
-
-  const prefsKey = user ? `easy_learns_notif_prefs_${user.id}` : null;
-
-  useEffect(() => {
-    if (!prefsKey) return;
-    try {
-      const raw = localStorage.getItem(prefsKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<NotificationPrefs>;
-        setPrefs({
-          dailyStudyReminders: parsed.dailyStudyReminders ?? true,
-          mockTestAlerts: parsed.mockTestAlerts ?? true,
-          examTimerWarnings: parsed.examTimerWarnings ?? true,
-        });
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, [prefsKey]);
+  const [prefs, setPrefs] = useState<NotificationPrefs>(() => readNotifPrefs(prefsKey));
 
   const togglePref = (key: keyof NotificationPrefs) => {
     const next = { ...prefs, [key]: !prefs[key] };
