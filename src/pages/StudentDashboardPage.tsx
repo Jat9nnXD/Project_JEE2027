@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp } from 'lucide-react';
+import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp, CalendarCheck, Clock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import type { Result } from '../types/database';
@@ -9,26 +9,61 @@ interface ResultWithTest extends Result {
   tests?: { title: string; category: string } | null;
 }
 
+interface UpcomingMock {
+  id: string;
+  title: string;
+  duration_minutes: number;
+  total_marks: number;
+  total_questions: number;
+}
+
 export const StudentDashboardPage: React.FC = () => {
   const { user, profile } = useAuth();
   const [results, setResults] = useState<ResultWithTest[]>([]);
+  const [upcomingMock, setUpcomingMock] = useState<UpcomingMock | null>(null);
+  const [plannerProgress, setPlannerProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!supabase || !user) {
+    const client = supabase;
+    if (!client || !user) {
       setLoading(false);
       return;
     }
-    supabase
-      .from('results')
-      .select('*, tests(title, category)')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(20)
-      .then(({ data }) => {
-        setResults((data as ResultWithTest[]) ?? []);
-        setLoading(false);
-      });
+
+    try {
+      const raw = localStorage.getItem(`easy_learns_planner_${user.id}`);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { tasks?: Array<{ completed?: boolean }> };
+        const allTasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+        setPlannerProgress({
+          done: allTasks.filter((t) => Boolean(t.completed)).length,
+          total: allTasks.length,
+        });
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    Promise.all([
+      client
+        .from('results')
+        .select('*, tests(title, category)')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20),
+      client
+        .from('tests')
+        .select('id, title, duration_minutes, total_marks, total_questions')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false })
+        .limit(1),
+    ]).then(([resResp, testResp]) => {
+      setResults((resResp.data as ResultWithTest[]) ?? []);
+      const firstTest = (testResp.data as UpcomingMock[] | null)?.[0] ?? null;
+      setUpcomingMock(firstTest);
+      setLoading(false);
+    });
   }, [user]);
 
   const totalTests = results.length;
@@ -141,6 +176,96 @@ export const StudentDashboardPage: React.FC = () => {
             <Bookmark size={16} /> Bookmarked Questions
           </Link>
         </div>
+      </div>
+
+      {/* Upcoming Mock Test & Daily Study Progress */}
+      <div className="grid-2">
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.85rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+              <Clock size={17} style={{ color: 'var(--accent-primary)' }} />
+              <h2 style={{ fontSize: '1.02rem', margin: 0 }}>Upcoming Mock Test</h2>
+            </div>
+            {upcomingMock ? (
+              <>
+                <div style={{ fontWeight: 600, fontSize: '0.96rem', marginTop: '0.35rem' }}>
+                  {upcomingMock.title}
+                </div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
+                  {upcomingMock.total_questions} Questions &middot; {upcomingMock.total_marks} Marks &middot; {upcomingMock.duration_minutes} mins
+                </div>
+              </>
+            ) : (
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', margin: '0.35rem 0 0' }}>
+                Explore the Mock Test Library to pick your next JEE Main paper.
+              </p>
+            )}
+          </div>
+          <div>
+            <Link
+              to={upcomingMock ? `/exam/${upcomingMock.id}/instructions` : '/tests'}
+              className="btn btn-primary btn-sm"
+            >
+              <span>{upcomingMock ? 'Quick Start Test' : 'Browse Mock Tests'}</span>
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.85rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <CalendarCheck size={17} style={{ color: 'var(--accent-primary)' }} />
+                <h2 style={{ fontSize: '1.02rem', margin: 0 }}>Daily Study Progress</h2>
+              </div>
+              <span className="badge badge-neutral">
+                {plannerProgress.done} / {plannerProgress.total} tasks
+              </span>
+            </div>
+            <div style={{ height: 8, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginTop: '0.75rem' }}>
+              <div
+                style={{
+                  height: '100%',
+                  width: `${plannerProgress.total > 0 ? Math.round((plannerProgress.done / plannerProgress.total) * 100) : 0}%`,
+                  backgroundColor: 'var(--accent-primary)',
+                }}
+              />
+            </div>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0.5rem 0 0' }}>
+              {plannerProgress.total > 0
+                ? `${Math.round((plannerProgress.done / plannerProgress.total) * 100)}% of your study planner targets completed.`
+                : 'No study targets added yet. Plan today’s Physics, Chemistry & Maths goals.'}
+            </p>
+          </div>
+          <div>
+            <Link to="/planner" className="btn btn-secondary btn-sm">
+              Open Study Planner
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Physics, Chemistry & Mathematics Progress Cards */}
+      <div className="grid-3">
+        {(['Physics', 'Chemistry', 'Mathematics'] as const).map((subj) => {
+          const entry = subjectTotals[subj];
+          const pct = entry && entry.max > 0 ? Math.max(0, Math.round((entry.score / entry.max) * 100)) : 0;
+          return (
+            <div key={subj} className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <h3 style={{ fontSize: '0.96rem', margin: 0 }}>{subj}</h3>
+                <span className="badge badge-accent">{entry ? `${pct}%` : 'No data'}</span>
+              </div>
+              <div style={{ height: 7, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginBottom: '0.45rem' }}>
+                <div style={{ height: '100%', width: `${pct}%`, backgroundColor: 'var(--accent-primary)' }} />
+              </div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                {entry ? `${entry.score} / ${entry.max} cumulative marks` : 'Attempt a test to track progress'}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Performance Charts & Recent Activity */}

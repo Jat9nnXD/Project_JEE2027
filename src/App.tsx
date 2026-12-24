@@ -30,6 +30,8 @@ import { PerformanceAnalysisPage } from './pages/PerformanceAnalysisPage';
 import { TestHistoryPage } from './pages/TestHistoryPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AccountSettingsPage } from './pages/AccountSettingsPage';
+import { StudyPlannerPage } from './pages/StudyPlannerPage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 
 // Admin Pages
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -78,6 +80,8 @@ export function App() {
                 <Route path="/results/:attemptId" element={<ProtectedRoute><WithLayout><ExamResultsPage /></WithLayout></ProtectedRoute>} />
                 <Route path="/analytics" element={<ProtectedRoute><WithLayout><PerformanceAnalysisPage /></WithLayout></ProtectedRoute>} />
                 <Route path="/history" element={<ProtectedRoute><WithLayout><TestHistoryPage /></WithLayout></ProtectedRoute>} />
+                <Route path="/planner" element={<ProtectedRoute><WithLayout><StudyPlannerPage /></WithLayout></ProtectedRoute>} />
+                <Route path="/leaderboard" element={<ProtectedRoute><WithLayout><LeaderboardPage /></WithLayout></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><WithLayout><ProfilePage /></WithLayout></ProtectedRoute>} />
                 <Route path="/settings" element={<ProtectedRoute><WithLayout><AccountSettingsPage /></WithLayout></ProtectedRoute>} />
 

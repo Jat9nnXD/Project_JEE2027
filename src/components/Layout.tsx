@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,6 +18,12 @@ import {
   LogOut,
   AlertTriangle,
   Globe,
+  Bell,
+  CalendarCheck,
+  Trophy,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -28,15 +34,84 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+interface PlannerTaskPreview {
+  id: string;
+  title: string;
+  completed: boolean;
+}
+
+const SIDEBAR_STORAGE_KEY = 'easy_learns_sidebar_collapsed';
+
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, profile, isAdmin, isConfigured, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { t, locale, setLocale } = useI18n();
   const navigate = useNavigate();
+
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [pendingPlannerTasks, setPendingPlannerTasks] = useState<PlannerTaskPreview[]>([]);
+
+  const notifRef = useRef<HTMLDivElement | null>(null);
+  const profileRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setPendingPlannerTasks([]);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(`easy_learns_planner_${user.id}`);
+      if (!raw) {
+        setPendingPlannerTasks([]);
+        return;
+      }
+      const parsed = JSON.parse(raw) as { tasks?: PlannerTaskPreview[] };
+      const pending = (parsed.tasks ?? []).filter((item) => !item.completed).slice(0, 3);
+      setPendingPlannerTasks(pending);
+    } catch {
+      setPendingPlannerTasks([]);
+    }
+  }, [user, notifOpen]);
+
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const handleLogout = async () => {
+    setProfileMenuOpen(false);
+    setDrawerOpen(false);
     await signOut();
     navigate('/login');
   };
@@ -44,21 +119,43 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navClass = ({ isActive }: { isActive: boolean }) =>
     `${styles.navItem} ${isActive ? styles.navItemActive : ''}`;
 
+  const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
+    `${styles.mobileBottomItem} ${isActive ? styles.mobileBottomItemActive : ''}`;
+
   const closeDrawer = () => setDrawerOpen(false);
+
+  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Student';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('') || 'S';
 
   return (
     <div className={styles.shell}>
       <header className={styles.topbar}>
         <div className={styles.topbarLeft}>
           {user && (
-            <button
-              type="button"
-              className={`btn btn-ghost btn-sm ${styles.menuToggle}`}
-              onClick={() => setDrawerOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
-            >
-              {drawerOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+            <>
+              <button
+                type="button"
+                className={`btn btn-ghost btn-sm ${styles.menuToggle}`}
+                onClick={() => setDrawerOpen((prev) => !prev)}
+                aria-label="Toggle navigation menu"
+              >
+                {drawerOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+              <button
+                type="button"
+                className={`btn btn-ghost btn-sm ${styles.desktopCollapseBtn}`}
+                onClick={toggleSidebarCollapse}
+                title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              >
+                {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+              </button>
+            </>
           )}
           <Link to={user ? '/dashboard' : '/'} className={styles.brandLink}>
             <span className={styles.brandMark}>EL</span>
@@ -89,14 +186,112 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </button>
 
           {user ? (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleLogout}
-            >
-              <LogOut size={15} />
-              <span>{t.nav.logout}</span>
-            </button>
+            <>
+              <div className={styles.popoverWrap} ref={notifRef}>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => {
+                    setNotifOpen((prev) => !prev);
+                    setProfileMenuOpen(false);
+                  }}
+                  aria-label="Notifications"
+                  title="Notifications"
+                >
+                  <Bell size={18} />
+                  {pendingPlannerTasks.length > 0 && <span className={styles.notifDot} />}
+                </button>
+
+                {notifOpen && (
+                  <div className={`${styles.dropdownMenu} ${styles.notifMenu}`} role="dialog" aria-label="Notifications">
+                    <div className={styles.dropdownHeader}>
+                      <strong>Study Reminders</strong>
+                    </div>
+                    {pendingPlannerTasks.length === 0 ? (
+                      <div style={{ padding: '0.85rem 0.9rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                        No pending study tasks. Add daily targets in the Study Planner to see reminders here.
+                      </div>
+                    ) : (
+                      <div>
+                        {pendingPlannerTasks.map((task) => (
+                          <Link
+                            key={task.id}
+                            to="/planner"
+                            className={styles.dropdownItem}
+                            onClick={() => setNotifOpen(false)}
+                          >
+                            <CalendarCheck size={15} style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {task.title}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    <div className={styles.dropdownDivider} />
+                    <Link
+                      to="/planner"
+                      className={styles.dropdownItem}
+                      style={{ color: 'var(--accent-text)', fontWeight: 500 }}
+                      onClick={() => setNotifOpen(false)}
+                    >
+                      Open Study Planner
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.popoverWrap} ref={profileRef}>
+                <button
+                  type="button"
+                  className={styles.profileTrigger}
+                  onClick={() => {
+                    setProfileMenuOpen((prev) => !prev);
+                    setNotifOpen(false);
+                  }}
+                  aria-label="Account menu"
+                >
+                  <span className={styles.avatarCircle}>{initials}</span>
+                  <span className={styles.profileName}>{displayName}</span>
+                  <ChevronDown size={14} style={{ color: 'var(--text-muted)' }} />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className={styles.dropdownMenu} role="menu">
+                    <div className={styles.dropdownHeader}>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{displayName}</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        {profile?.email || user.email}
+                      </div>
+                    </div>
+                    <Link to="/profile" className={styles.dropdownItem} onClick={() => setProfileMenuOpen(false)}>
+                      <User size={15} />
+                      <span>{t.nav.profile}</span>
+                    </Link>
+                    <Link to="/settings" className={styles.dropdownItem} onClick={() => setProfileMenuOpen(false)}>
+                      <Settings size={15} />
+                      <span>{t.nav.settings}</span>
+                    </Link>
+                    {isAdmin && (
+                      <Link to="/admin" className={styles.dropdownItem} onClick={() => setProfileMenuOpen(false)}>
+                        <ShieldCheck size={15} />
+                        <span>{t.nav.admin}</span>
+                      </Link>
+                    )}
+                    <div className={styles.dropdownDivider} />
+                    <button
+                      type="button"
+                      className={styles.dropdownItem}
+                      style={{ color: 'var(--danger-text)' }}
+                      onClick={handleLogout}
+                    >
+                      <LogOut size={15} />
+                      <span>{t.nav.logout}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
           ) : (
             <>
               <Link to="/login" className="btn btn-ghost btn-sm">
@@ -149,87 +344,127 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <div className={styles.drawerBackdrop} onClick={closeDrawer} />
             )}
             <aside
-              className={`${styles.sidebar} ${drawerOpen ? styles.sidebarOpen : ''}`}
+              className={`${styles.sidebar} ${sidebarCollapsed ? styles.sidebarCollapsed : ''} ${
+                drawerOpen ? styles.sidebarOpen : ''
+              }`}
               aria-label="Main navigation"
             >
-              <div className={styles.navSectionLabel}>Student</div>
-              <NavLink to="/dashboard" className={navClass} onClick={closeDrawer}>
+              <div className={styles.navSectionLabel}>Practice</div>
+              <NavLink to="/dashboard" className={navClass} onClick={closeDrawer} title={t.nav.dashboard}>
                 <LayoutDashboard size={17} />
-                <span>{t.nav.dashboard}</span>
+                <span className={styles.navLabel}>{t.nav.dashboard}</span>
               </NavLink>
-              <NavLink to="/tests" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/tests" className={navClass} onClick={closeDrawer} title={t.nav.mockTests}>
                 <FileText size={17} />
-                <span>{t.nav.mockTests}</span>
+                <span className={styles.navLabel}>{t.nav.mockTests}</span>
               </NavLink>
-              <NavLink to="/pyqs" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/pyqs" className={navClass} onClick={closeDrawer} title="Question Bank / PYQs">
                 <BookOpen size={17} />
-                <span>{t.nav.pyqPapers}</span>
+                <span className={styles.navLabel}>Question Bank / PYQs</span>
               </NavLink>
-              <NavLink to="/practice/subject" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/practice/subject" className={navClass} onClick={closeDrawer} title={t.nav.subjectPractice}>
                 <Layers size={17} />
-                <span>{t.nav.subjectPractice}</span>
+                <span className={styles.navLabel}>{t.nav.subjectPractice}</span>
               </NavLink>
-              <NavLink to="/practice/chapter" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/practice/chapter" className={navClass} onClick={closeDrawer} title={t.nav.chapterPractice}>
                 <Layers size={17} />
-                <span>{t.nav.chapterPractice}</span>
+                <span className={styles.navLabel}>{t.nav.chapterPractice}</span>
               </NavLink>
-              <NavLink to="/bookmarks" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/bookmarks" className={navClass} onClick={closeDrawer} title={t.nav.bookmarks}>
                 <Bookmark size={17} />
-                <span>{t.nav.bookmarks}</span>
+                <span className={styles.navLabel}>{t.nav.bookmarks}</span>
               </NavLink>
 
-              <div className={styles.navSectionLabel}>Performance</div>
-              <NavLink to="/analytics" className={navClass} onClick={closeDrawer}>
+              <div className={styles.navSectionLabel}>Insights &amp; Plan</div>
+              <NavLink to="/analytics" className={navClass} onClick={closeDrawer} title={t.nav.analytics}>
                 <BarChart3 size={17} />
-                <span>{t.nav.analytics}</span>
+                <span className={styles.navLabel}>{t.nav.analytics}</span>
               </NavLink>
-              <NavLink to="/history" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/planner" className={navClass} onClick={closeDrawer} title="Study Planner">
+                <CalendarCheck size={17} />
+                <span className={styles.navLabel}>Study Planner</span>
+              </NavLink>
+              <NavLink to="/leaderboard" className={navClass} onClick={closeDrawer} title="Leaderboard">
+                <Trophy size={17} />
+                <span className={styles.navLabel}>Leaderboard</span>
+              </NavLink>
+              <NavLink to="/history" className={navClass} onClick={closeDrawer} title={t.nav.history}>
                 <History size={17} />
-                <span>{t.nav.history}</span>
+                <span className={styles.navLabel}>{t.nav.history}</span>
               </NavLink>
 
               <div className={styles.navSectionLabel}>Account</div>
-              <NavLink to="/profile" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/profile" className={navClass} onClick={closeDrawer} title={t.nav.profile}>
                 <User size={17} />
-                <span>{t.nav.profile}</span>
+                <span className={styles.navLabel}>{t.nav.profile}</span>
               </NavLink>
-              <NavLink to="/settings" className={navClass} onClick={closeDrawer}>
+              <NavLink to="/settings" className={navClass} onClick={closeDrawer} title={t.nav.settings}>
                 <Settings size={17} />
-                <span>{t.nav.settings}</span>
+                <span className={styles.navLabel}>{t.nav.settings}</span>
               </NavLink>
 
               {isAdmin && (
                 <>
                   <div className={styles.navSectionLabel}>Administration</div>
-                  <NavLink to="/admin" className={navClass} onClick={closeDrawer}>
+                  <NavLink to="/admin" className={navClass} onClick={closeDrawer} title={t.nav.admin}>
                     <ShieldCheck size={17} />
-                    <span>{t.nav.admin}</span>
+                    <span className={styles.navLabel}>{t.nav.admin}</span>
                   </NavLink>
                 </>
               )}
 
               {profile && (
-                <div
-                  style={{
-                    marginTop: 'auto',
-                    padding: '0.75rem',
-                    borderTop: '1px solid var(--border-subtle)',
-                    fontSize: '0.8rem',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    {profile.full_name || profile.email}
+                <div className={styles.sidebarFooter}>
+                  <span className={styles.avatarCircle}>{initials}</span>
+                  <div className={styles.sidebarUserText} style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        color: 'var(--text-primary)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {profile.full_name || profile.email}
+                    </div>
+                    <div style={{ textTransform: 'capitalize' }}>{profile.role}</div>
                   </div>
-                  <div>Role: {profile.role}</div>
                 </div>
               )}
             </aside>
           </>
         )}
 
-        <main className={styles.mainContent}>{children}</main>
+        <main className={`${styles.mainContent} ${user ? styles.mainContentWithBottomNav : ''}`}>
+          {children}
+        </main>
       </div>
+
+      {user && (
+        <nav className={styles.mobileBottomNav} aria-label="Mobile quick navigation">
+          <NavLink to="/dashboard" className={mobileNavClass}>
+            <LayoutDashboard size={18} />
+            <span>Home</span>
+          </NavLink>
+          <NavLink to="/tests" className={mobileNavClass}>
+            <FileText size={18} />
+            <span>Tests</span>
+          </NavLink>
+          <NavLink to="/pyqs" className={mobileNavClass}>
+            <BookOpen size={18} />
+            <span>PYQs</span>
+          </NavLink>
+          <NavLink to="/planner" className={mobileNavClass}>
+            <CalendarCheck size={18} />
+            <span>Planner</span>
+          </NavLink>
+          <NavLink to="/analytics" className={mobileNavClass}>
+            <BarChart3 size={18} />
+            <span>Analytics</span>
+          </NavLink>
+        </nav>
+      )}
     </div>
   );
 };

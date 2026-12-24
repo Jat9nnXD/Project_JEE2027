@@ -1,17 +1,65 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, LogOut } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
+interface NotificationPrefs {
+  dailyStudyReminders: boolean;
+  mockTestAlerts: boolean;
+  examTimerWarnings: boolean;
+}
+
+const DEFAULT_PREFS: NotificationPrefs = {
+  dailyStudyReminders: true,
+  mockTestAlerts: true,
+  examTimerWarnings: true,
+};
+
 export const AccountSettingsPage: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useI18n();
-  const { updatePassword } = useAuth();
+  const { user, updatePassword, signOut } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [newPassword, setNewPassword] = useState('');
   const [updating, setUpdating] = useState(false);
+  const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_PREFS);
+
+  const prefsKey = user ? `easy_learns_notif_prefs_${user.id}` : null;
+
+  useEffect(() => {
+    if (!prefsKey) return;
+    try {
+      const raw = localStorage.getItem(prefsKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<NotificationPrefs>;
+        setPrefs({
+          dailyStudyReminders: parsed.dailyStudyReminders ?? true,
+          mockTestAlerts: parsed.mockTestAlerts ?? true,
+          examTimerWarnings: parsed.examTimerWarnings ?? true,
+        });
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [prefsKey]);
+
+  const togglePref = (key: keyof NotificationPrefs) => {
+    const next = { ...prefs, [key]: !prefs[key] };
+    setPrefs(next);
+    if (prefsKey) {
+      try {
+        localStorage.setItem(prefsKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    showToast('Notification preferences saved.', 'success');
+  };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +76,11 @@ export const AccountSettingsPage: React.FC = () => {
     }
     setNewPassword('');
     showToast('Password updated successfully', 'success');
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login');
   };
 
   return (
@@ -65,6 +118,50 @@ export const AccountSettingsPage: React.FC = () => {
       </div>
 
       <div className="card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          <Bell size={18} style={{ color: 'var(--accent-primary)' }} />
+          <h3 style={{ margin: 0 }}>Notification Preferences</h3>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', cursor: 'pointer' }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: '0.92rem' }}>Daily Study Planner Reminders</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Show pending planner tasks in the topbar notification bell</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={prefs.dailyStudyReminders}
+              onChange={() => togglePref('dailyStudyReminders')}
+            />
+          </label>
+
+          <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', cursor: 'pointer' }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: '0.92rem' }}>Mock Test Availability Alerts</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Highlight newly published JEE Main mock papers on the dashboard</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={prefs.mockTestAlerts}
+              onChange={() => togglePref('mockTestAlerts')}
+            />
+          </label>
+
+          <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', cursor: 'pointer' }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: '0.92rem' }}>Exam Timer Threshold Warnings</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Display 30m, 15m, and 5m remaining alerts during active CBT exams</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={prefs.examTimerWarnings}
+              onChange={() => togglePref('examTimerWarnings')}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="card">
         <h3>Change Password</h3>
         <form onSubmit={handlePasswordChange} style={{ marginTop: '0.75rem' }}>
           <div className="form-group">
@@ -83,6 +180,19 @@ export const AccountSettingsPage: React.FC = () => {
             {updating ? 'Updating...' : 'Update Password'}
           </button>
         </form>
+      </div>
+
+      <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+        <div>
+          <h3 style={{ margin: 0 }}>Session</h3>
+          <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+            Sign out of your Easy Learns account on this device.
+          </p>
+        </div>
+        <button type="button" className="btn btn-danger" onClick={handleLogout}>
+          <LogOut size={16} />
+          <span>Logout</span>
+        </button>
       </div>
     </div>
   );
