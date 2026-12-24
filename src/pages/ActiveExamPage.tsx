@@ -46,6 +46,8 @@ export const ActiveExamPage: React.FC = () => {
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [timeWarning, setTimeWarning] = useState<string | null>(null);
+  const [fullscreenLost, setFullscreenLost] = useState(false);
+  const [fsSecondsLeft, setFsSecondsLeft] = useState(45);
 
   const pendingBufferKey = `jee_cbt_pending_${attemptId}`;
   const debounceTimerRef = useRef<number | null>(null);
@@ -319,6 +321,62 @@ export const ActiveExamPage: React.FC = () => {
 
     return () => window.clearInterval(timer);
   }, [attempt, currentIndex, handleFinalSubmit, loading, questions, showToast, test?.duration_minutes]);
+
+  // Fullscreen enforcement: detect exit/missing fullscreen and give 45s to re-enter
+  useEffect(() => {
+    if (loading || !attempt || typeof document.documentElement.requestFullscreen !== 'function') {
+      return;
+    }
+
+    const checkFullscreen = () => {
+      if (!document.fullscreenElement && !autoSubmittedRef.current) {
+        setFullscreenLost(true);
+        setFsSecondsLeft(45);
+      } else if (document.fullscreenElement) {
+        setFullscreenLost(false);
+        setFsSecondsLeft(45);
+      }
+    };
+
+    checkFullscreen();
+    document.addEventListener('fullscreenchange', checkFullscreen);
+    return () => document.removeEventListener('fullscreenchange', checkFullscreen);
+  }, [attempt, loading]);
+
+  // 45-second grace countdown when fullscreen is exited
+  useEffect(() => {
+    if (!fullscreenLost || loading || !attempt) return;
+    const interval = window.setInterval(() => {
+      setFsSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          if (!autoSubmittedRef.current) {
+            autoSubmittedRef.current = true;
+            showToast('Fullscreen was not restored within 45 seconds. Test ended.', 'error');
+            handleFinalSubmit(false);
+          }
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [attempt, fullscreenLost, handleFinalSubmit, loading, showToast]);
+
+  const handleReenterFullscreen = async () => {
+    try {
+      if (typeof document.documentElement.requestFullscreen === 'function') {
+        await document.documentElement.requestFullscreen();
+      }
+      if (document.fullscreenElement) {
+        setFullscreenLost(false);
+        setFsSecondsLeft(45);
+      }
+    } catch {
+      showToast('Please allow fullscreen mode in your browser to continue the test.', 'error');
+    }
+  };
 
   const currentTQ = questions[currentIndex];
   const currentResp = currentTQ ? responses[currentTQ.question_id] : undefined;
@@ -791,6 +849,38 @@ export const ActiveExamPage: React.FC = () => {
                 {submitting ? 'Scoring on Server...' : 'Confirm & Submit'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Enforcement Modal (45-second grace period) */}
+      {fullscreenLost && (
+        <div
+          className="modal-backdrop"
+          role="alertdialog"
+          aria-modal="true"
+          style={{ zIndex: 2000, backgroundColor: 'rgba(15, 23, 42, 0.92)' }}
+        >
+          <div className="modal-dialog" style={{ maxWidth: '460px', textAlign: 'center' }}>
+            <h2 style={{ color: 'var(--status-danger)', marginBottom: '0.5rem' }}>
+              Fullscreen Mode Required
+            </h2>
+            <p style={{ fontSize: '0.94rem', marginBottom: '1rem' }}>
+              You exited fullscreen mode. You must re-enter fullscreen within{' '}
+              <strong className="mono" style={{ color: 'var(--status-danger)', fontSize: '1.15rem' }}>
+                {fsSecondsLeft}s
+              </strong>{' '}
+              or your examination will automatically end and submit.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+              onClick={handleReenterFullscreen}
+              disabled={submitting}
+            >
+              Re-enter Fullscreen &amp; Continue Test
+            </button>
           </div>
         </div>
       )}

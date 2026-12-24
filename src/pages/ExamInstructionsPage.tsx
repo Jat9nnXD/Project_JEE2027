@@ -40,6 +40,16 @@ export const ExamInstructionsPage: React.FC = () => {
   const handleBeginExam = async () => {
     if (!supabase || !testId) return;
     setStarting(true);
+    try {
+      if (
+        typeof document.documentElement.requestFullscreen === 'function' &&
+        !document.fullscreenElement
+      ) {
+        await document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {
+      // Fallback handled by ActiveExamPage fullscreen overlay
+    }
     const { data, error } = await supabase.rpc('start_test_attempt', {
       p_test_id: testId,
     });
