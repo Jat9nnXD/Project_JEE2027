@@ -3,12 +3,14 @@ import * as XLSX from 'xlsx';
 import { Upload, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useToast } from '../../context/ToastContext';
-import type { Subject } from '../../types/database';
+import type { QuestionDifficulty, Subject } from '../../types/database';
 
 interface ParsedRow {
   rowNumber: number;
   statement_en: string;
   question_type: 'mcq_single' | 'mcq_multi' | 'numerical';
+  difficulty: QuestionDifficulty | null;
+  topic: string;
   option_a: string;
   option_b: string;
   option_c: string;
@@ -29,6 +31,8 @@ export const BulkImportPage: React.FC = () => {
   const [colMap, setColMap] = useState({
     statement_en: '',
     question_type: '',
+    difficulty: '',
+    topic: '',
     option_a: '',
     option_b: '',
     option_c: '',
@@ -87,6 +91,8 @@ export const BulkImportPage: React.FC = () => {
     setColMap({
       statement_en: guess(['statement', 'question']),
       question_type: guess(['type']),
+      difficulty: guess(['difficulty', 'level']),
+      topic: guess(['topic']),
       option_a: guess(['option_a', 'opt_a', 'a']),
       option_b: guess(['option_b', 'opt_b', 'b']),
       option_c: guess(['option_c', 'opt_c', 'c']),
@@ -105,6 +111,19 @@ export const BulkImportPage: React.FC = () => {
       const qTypeRaw = colMap.question_type ? (rec[colMap.question_type] || 'mcq_single').toLowerCase() : 'mcq_single';
       const question_type: 'mcq_single' | 'mcq_multi' | 'numerical' =
         qTypeRaw === 'numerical' || qTypeRaw === 'mcq_multi' ? qTypeRaw : 'mcq_single';
+
+      const diffRaw = colMap.difficulty ? (rec[colMap.difficulty] || '').toLowerCase() : '';
+      let difficulty: QuestionDifficulty | null = null;
+      let diffInvalid = false;
+      if (diffRaw) {
+        if (diffRaw === 'easy' || diffRaw === 'medium' || diffRaw === 'hard') {
+          difficulty = diffRaw;
+        } else {
+          diffInvalid = true;
+        }
+      }
+
+      const topic = colMap.topic ? rec[colMap.topic] || '' : '';
       const correct_answer = colMap.correct_answer ? rec[colMap.correct_answer] || '' : '';
       const source_reference = colMap.source_reference ? rec[colMap.source_reference] || '' : '';
       const yearStr = colMap.exam_year ? rec[colMap.exam_year] : '';
@@ -114,6 +133,7 @@ export const BulkImportPage: React.FC = () => {
       if (!statement_en) error = 'Missing question statement';
       else if (!correct_answer) error = 'Missing correct answer';
       else if (!source_reference) error = 'Missing source reference';
+      else if (diffInvalid) error = `Invalid difficulty "${diffRaw}" (must be easy, medium, or hard)`;
       else if (seenStatements.has(statement_en.toLowerCase())) error = 'Duplicate statement in file';
       seenStatements.add(statement_en.toLowerCase());
 
@@ -121,6 +141,8 @@ export const BulkImportPage: React.FC = () => {
         rowNumber: idx + 1,
         statement_en,
         question_type,
+        difficulty,
+        topic,
         option_a: colMap.option_a ? rec[colMap.option_a] || '' : '',
         option_b: colMap.option_b ? rec[colMap.option_b] || '' : '',
         option_c: colMap.option_c ? rec[colMap.option_c] || '' : '',
@@ -147,6 +169,8 @@ export const BulkImportPage: React.FC = () => {
     const payloadRows = valid.map((r) => ({
       subject_id: subjectId,
       question_type: r.question_type,
+      difficulty: r.difficulty,
+      topic: r.topic,
       statement_en: r.statement_en,
       option_a: r.option_a,
       option_b: r.option_b,
@@ -184,7 +208,7 @@ export const BulkImportPage: React.FC = () => {
       <div>
         <h1>Bulk Question Import (CSV / XLSX)</h1>
         <p style={{ margin: 0, fontSize: '0.92rem' }}>
-          Upload a CSV or Excel workbook, map columns, validate required fields and duplicates, and confirm import.
+          Upload a CSV or Excel workbook with optional difficulty (easy/medium/hard) and topic tags, validate rows, and import.
         </p>
       </div>
 
@@ -242,9 +266,9 @@ export const BulkImportPage: React.FC = () => {
               <thead>
                 <tr>
                   <th>Row</th>
-                  <th>Type</th>
+                  <th>Type / Difficulty</th>
+                  <th>Topic</th>
                   <th>Statement</th>
-                  <th>Answer</th>
                   <th>Validation</th>
                 </tr>
               </thead>
@@ -252,11 +276,11 @@ export const BulkImportPage: React.FC = () => {
                 {validatedRows.slice(0, 50).map((r) => (
                   <tr key={r.rowNumber}>
                     <td>{r.rowNumber}</td>
-                    <td>{r.question_type}</td>
+                    <td>{r.question_type} • {r.difficulty ?? 'untagged'}</td>
+                    <td>{r.topic || '—'}</td>
                     <td style={{ maxWidth: '300px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {r.statement_en || '—'}
                     </td>
-                    <td>{r.correct_answer || '—'}</td>
                     <td>
                       {r.error ? (
                         <span className="badge badge-danger"><AlertCircle size={12} /> {r.error}</span>

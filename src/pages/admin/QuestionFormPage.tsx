@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { MathText } from '../../components/MathText';
-import type { Chapter, QuestionType, Subject, VerificationStatus } from '../../types/database';
+import type { Chapter, QuestionDifficulty, QuestionType, Subject, VerificationStatus } from '../../types/database';
 
 export const QuestionFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +18,7 @@ export const QuestionFormPage: React.FC = () => {
   const [subjectId, setSubjectId] = useState('');
   const [chapterId, setChapterId] = useState('');
   const [topic, setTopic] = useState('');
+  const [difficulty, setDifficulty] = useState<QuestionDifficulty>('medium');
   const [questionType, setQuestionType] = useState<QuestionType>('mcq_single');
   const [statementEn, setStatementEn] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -71,6 +72,7 @@ export const QuestionFormPage: React.FC = () => {
         setSubjectId(q.subject_id);
         setChapterId(q.chapter_id || '');
         setTopic(q.topic || '');
+        setDifficulty(q.difficulty || 'medium');
         setQuestionType(q.question_type);
         setStatementEn(q.statement_en);
         setImageUrl(q.image_url || '');
@@ -119,6 +121,7 @@ export const QuestionFormPage: React.FC = () => {
       subject_id: subjectId,
       chapter_id: chapterId || null,
       topic: topic.trim(),
+      difficulty,
       question_type: questionType,
       statement_en: statementEn.trim(),
       image_url: imageUrl.trim() || null,
@@ -217,6 +220,26 @@ export const QuestionFormPage: React.FC = () => {
               <option value="mcq_single">MCQ Single Correct</option>
               <option value="mcq_multi">MCQ Multi Correct</option>
               <option value="numerical">Numerical</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid-2">
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label">Topic (within chapter)</label>
+            <input
+              className="form-input"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="e.g. Mole Concept, Gauss Law"
+            />
+          </div>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label">Difficulty</label>
+            <select className="form-select" value={difficulty} onChange={(e) => setDifficulty(e.target.value as QuestionDifficulty)}>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
             </select>
           </div>
         </div>

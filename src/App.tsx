@@ -40,6 +40,7 @@ import { TestManagementPage } from './pages/admin/TestManagementPage';
 import { AnswerKeyManagementPage } from './pages/admin/AnswerKeyManagementPage';
 import { QuestionVerificationPage } from './pages/admin/QuestionVerificationPage';
 import { AdminStatsPage } from './pages/admin/AdminStatsPage';
+import { PercentileManagementPage } from './pages/admin/PercentileManagementPage';
 
 const WithLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Layout>{children}</Layout>
@@ -90,6 +91,7 @@ export function App() {
                 <Route path="/admin/answer-keys" element={<ProtectedRoute requireAdmin><WithLayout><AnswerKeyManagementPage /></WithLayout></ProtectedRoute>} />
                 <Route path="/admin/verification" element={<ProtectedRoute requireAdmin><WithLayout><QuestionVerificationPage /></WithLayout></ProtectedRoute>} />
                 <Route path="/admin/stats" element={<ProtectedRoute requireAdmin><WithLayout><AdminStatsPage /></WithLayout></ProtectedRoute>} />
+                <Route path="/admin/percentiles" element={<ProtectedRoute requireAdmin><WithLayout><PercentileManagementPage /></WithLayout></ProtectedRoute>} />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

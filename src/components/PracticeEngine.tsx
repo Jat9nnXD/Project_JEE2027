@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { MathText } from './MathText';
+import { QuestionTags } from './QuestionTags';
 import type { Question } from '../types/database';
 
 interface PracticeEvaluation {
@@ -140,15 +141,23 @@ export const PracticeEngine: React.FC<PracticeEngineProps> = ({
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', paddingBottom: '0.75rem', borderBottom: '1px solid var(--border-subtle)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-          <strong>Question {index + 1} of {questions.length}</strong>
-          <span className="badge badge-info">{current.question_type.replace('_', ' ')}</span>
-          <span className="badge badge-neutral">{current.verification_status.replace(/_/g, ' ')}</span>
-          {current.exam_year && (
-            <span className="badge badge-neutral">
-              {current.exam_year} {current.session} {current.shift}
-            </span>
-          )}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+            <strong>Question {index + 1} of {questions.length}</strong>
+            <span className="badge badge-neutral">{current.verification_status.replace(/_/g, ' ')}</span>
+            {current.exam_year && (
+              <span className="badge badge-neutral">
+                {current.exam_year} {current.session} {current.shift}
+              </span>
+            )}
+          </div>
+          <QuestionTags
+            subjectName={current.subject?.name}
+            chapterName={current.chapter?.name}
+            topic={current.topic}
+            difficulty={current.difficulty}
+            questionType={current.question_type}
+          />
         </div>
         <button
           type="button"

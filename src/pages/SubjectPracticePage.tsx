@@ -31,7 +31,7 @@ export const SubjectPracticePage: React.FC = () => {
     setLoading(true);
     supabase
       .from('questions')
-      .select('*, options:question_options(*)')
+      .select('*, subject:subjects(name), chapter:chapters(name), options:question_options(*)')
       .eq('subject_id', selectedSubjectId)
       .eq('is_archived', false)
       .order('created_at', { ascending: false })

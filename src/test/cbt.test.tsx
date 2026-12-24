@@ -149,6 +149,9 @@ vi.mock('../context/AuthContext', () => ({
 }));
 
 import { ActiveExamPage } from '../pages/ActiveExamPage';
+import { estimatePercentile } from '../lib/percentile';
+import { QuestionTags } from '../components/QuestionTags';
+import type { PercentileBenchmark } from '../types/database';
 
 describe('NTA 75-Question CBT Examination Engine', () => {
   beforeEach(() => {
@@ -227,5 +230,54 @@ describe('NTA 75-Question CBT Examination Engine', () => {
     expect(totalScore).toBe(170);
     expect(negativeMarks).toBe(-10);
     expect(accuracy).toBe(81.82);
+  });
+
+  it('estimates percentile for 300-mark tests and reports insufficient data for non-300-mark tests', () => {
+    const sampleBenchmarks: PercentileBenchmark[] = [
+      {
+        id: 'b-1',
+        dataset_name: 'Historical Aggregate',
+        exam_year: 2025,
+        session: 'Aggregate',
+        shift: '',
+        min_score: 160,
+        max_score: 189,
+        percentile_min: 98.1,
+        percentile_max: 99.09,
+        rank_min: 12601,
+        rank_max: 26600,
+        total_candidates_reference: 1400000,
+        source_note: 'Test',
+        is_active: true,
+        created_at: new Date().toISOString(),
+      },
+    ];
+
+    const est = estimatePercentile(175, 300, sampleBenchmarks);
+    expect(est.available).toBe(true);
+    expect(est.estimatedPercentilePoint).toBeGreaterThanOrEqual(98.1);
+    expect(est.estimatedPercentilePoint).toBeLessThanOrEqual(99.09);
+    expect(est.expectedRankMin).toBe(12601);
+
+    const shortTest = estimatePercentile(32, 36, sampleBenchmarks);
+    expect(shortTest.available).toBe(false);
+    expect(shortTest.explanation).toContain('Insufficient data for a reliable estimate');
+  });
+
+  it('renders QuestionTags with Subject, Chapter, Topic, Difficulty, and Type', () => {
+    render(
+      <QuestionTags
+        subjectName="Chemistry"
+        chapterName="Chemical Bonding"
+        topic="Coordination Number"
+        difficulty="medium"
+        questionType="mcq_single"
+      />
+    );
+    expect(screen.getByText('Chemistry')).toBeInTheDocument();
+    expect(screen.getByText('Chemical Bonding')).toBeInTheDocument();
+    expect(screen.getByText('Coordination Number')).toBeInTheDocument();
+    expect(screen.getByText('Medium')).toBeInTheDocument();
+    expect(screen.getByText('MCQ')).toBeInTheDocument();
   });
 });

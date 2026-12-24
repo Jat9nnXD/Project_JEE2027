@@ -1,28 +1,136 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import type { Result } from '../types/database';
+import type { QuestionDifficulty, Result } from '../types/database';
+
+interface QuestionMeta {
+  id: string;
+  topic: string;
+  difficulty: QuestionDifficulty | null;
+  subject?: { name: string } | null;
+  chapter?: { name: string } | null;
+}
 
 export const PerformanceAnalysisPage: React.FC = () => {
   const { user } = useAuth();
   const [results, setResults] = useState<Result[]>([]);
+  const [metaMap, setMetaMap] = useState<Record<string, QuestionMeta>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!supabase || !user) {
+    const client = supabase;
+    if (!client || !user) {
       setLoading(false);
       return;
     }
-    supabase
-      .from('results')
-      .select('*, test:tests(title, category)')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true })
-      .then(({ data }) => {
-        setResults((data as Result[]) ?? []);
-        setLoading(false);
-      });
+
+    const load = async () => {
+      setLoading(true);
+      const { data } = await client
+        .from('results')
+        .select('*, test:tests(title, category)')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: true });
+
+      const rows = (data as Result[]) ?? [];
+      setResults(rows);
+
+      const qIds = Array.from(
+        new Set(rows.flatMap((r) => (r.question_results ?? []).map((qr) => qr.question_id)))
+      );
+
+      if (qIds.length > 0) {
+        const { data: qData } = await client
+          .from('questions')
+          .select('id, topic, difficulty, subject:subjects(name), chapter:chapters(name)')
+          .in('id', qIds);
+
+        const map: Record<string, QuestionMeta> = {};
+        for (const q of (qData as unknown as QuestionMeta[]) ?? []) {
+          map[q.id] = q;
+        }
+        setMetaMap(map);
+      }
+      setLoading(false);
+    };
+
+    load();
   }, [user]);
+
+  const analytics = useMemo(() => {
+    const subjectAgg: Record<string, { correct: number; incorrect: number; unattempted: number; score: number; max: number }> = {};
+    const diffAgg: Record<string, { correct: number; incorrect: number; time: number; count: number }> = {
+      easy: { correct: 0, incorrect: 0, time: 0, count: 0 },
+      medium: { correct: 0, incorrect: 0, time: 0, count: 0 },
+      hard: { correct: 0, incorrect: 0, time: 0, count: 0 },
+    };
+    const chapAgg: Record<string, { subject: string; chapter: string; correct: number; incorrect: number }> = {};
+    const topicAgg: Record<string, { subject: string; topic: string; correct: number; incorrect: number }> = {};
+
+    for (const r of results) {
+      for (const [subj, b] of Object.entries(r.subject_breakdown || {})) {
+        if (!subjectAgg[subj]) {
+          subjectAgg[subj] = { correct: 0, incorrect: 0, unattempted: 0, score: 0, max: 0 };
+        }
+        subjectAgg[subj].correct += b.correct;
+        subjectAgg[subj].incorrect += b.incorrect;
+        subjectAgg[subj].unattempted += b.unattempted;
+        subjectAgg[subj].score += Number(b.score);
+        subjectAgg[subj].max += Number(b.max_marks);
+      }
+
+      for (const qr of r.question_results ?? []) {
+        const meta = metaMap[qr.question_id];
+        const diff = meta?.difficulty;
+        if (diff && diffAgg[diff]) {
+          if (qr.status === 'correct') diffAgg[diff].correct += 1;
+          else if (qr.status === 'incorrect') diffAgg[diff].incorrect += 1;
+          if (qr.status === 'correct' || qr.status === 'incorrect') {
+            diffAgg[diff].time += qr.time_spent_seconds || 0;
+            diffAgg[diff].count += 1;
+          }
+        }
+
+        if (qr.status === 'correct' || qr.status === 'incorrect') {
+          const subj = meta?.subject?.name || qr.subject_name;
+          const chap = meta?.chapter?.name || 'General';
+          const chapKey = `${subj}::${chap}`;
+          if (!chapAgg[chapKey]) chapAgg[chapKey] = { subject: subj, chapter: chap, correct: 0, incorrect: 0 };
+          if (qr.status === 'correct') chapAgg[chapKey].correct += 1;
+          else chapAgg[chapKey].incorrect += 1;
+
+          const topic = meta?.topic || chap;
+          const topKey = `${subj}::${topic}`;
+          if (!topicAgg[topKey]) topicAgg[topKey] = { subject: subj, topic, correct: 0, incorrect: 0 };
+          if (qr.status === 'correct') topicAgg[topKey].correct += 1;
+          else topicAgg[topKey].incorrect += 1;
+        }
+      }
+    }
+
+    const chapters = Object.values(chapAgg).map((c) => {
+      const att = c.correct + c.incorrect;
+      const accuracy = att > 0 ? Math.round((c.correct / att) * 100) : 0;
+      const classification =
+        accuracy >= 75 ? 'Strong' : accuracy >= 50 ? 'Moderate' : 'Needs Improvement';
+      return { ...c, attempted: att, accuracy, classification };
+    });
+
+    const topics = Object.values(topicAgg).map((t) => {
+      const att = t.correct + t.incorrect;
+      const accuracy = att > 0 ? Math.round((t.correct / att) * 100) : 0;
+      return { ...t, attempted: att, accuracy };
+    });
+
+    return {
+      subjectAgg,
+      diffAgg,
+      strongestChapters: [...chapters].sort((a, b) => b.accuracy - a.accuracy).slice(0, 5),
+      weakestChapters: [...chapters].sort((a, b) => a.accuracy - b.accuracy).slice(0, 5),
+      chapters,
+      mostIncorrectTopics: [...topics].filter((t) => t.incorrect > 0).sort((a, b) => b.incorrect - a.incorrect).slice(0, 6),
+    };
+  }, [metaMap, results]);
 
   if (loading) {
     return (
@@ -36,32 +144,18 @@ export const PerformanceAnalysisPage: React.FC = () => {
   const totalTime = results.reduce((s, r) => s + r.time_spent_seconds, 0);
   const avgTimePerQ = totalAttemptedQs > 0 ? Math.round(totalTime / totalAttemptedQs) : 0;
 
-  const subjectAgg: Record<string, { correct: number; incorrect: number; unattempted: number; score: number; max: number }> = {};
-  for (const r of results) {
-    for (const [subj, b] of Object.entries(r.subject_breakdown || {})) {
-      if (!subjectAgg[subj]) {
-        subjectAgg[subj] = { correct: 0, incorrect: 0, unattempted: 0, score: 0, max: 0 };
-      }
-      subjectAgg[subj].correct += b.correct;
-      subjectAgg[subj].incorrect += b.incorrect;
-      subjectAgg[subj].unattempted += b.unattempted;
-      subjectAgg[subj].score += Number(b.score);
-      subjectAgg[subj].max += Number(b.max_marks);
-    }
-  }
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div>
         <h1>Detailed Performance Analysis</h1>
         <p style={{ margin: 0, fontSize: '0.92rem' }}>
-          Historical analytics computed exclusively from your submitted examination attempts.
+          Historical analytics across difficulty levels, chapters, and topics computed from your submitted attempts.
         </p>
       </div>
 
       {results.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '2.5rem' }}>
-          <p style={{ margin: 0 }}>Complete at least one test to view detailed analytics.</p>
+          <p style={{ margin: 0 }}>Complete at least one test to view detailed tag-based analytics.</p>
         </div>
       ) : (
         <>
@@ -82,8 +176,36 @@ export const PerformanceAnalysisPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Accuracy & Avg Time by Difficulty */}
           <div className="card">
-            <h2 style={{ fontSize: '1.1rem', marginBottom: '0.85rem' }}>Subject-wise Accuracy &amp; Strengths</h2>
+            <h2 style={{ fontSize: '1.1rem', marginBottom: '0.85rem' }}>Accuracy &amp; Time by Difficulty</h2>
+            <div className="grid-3">
+              {(['easy', 'medium', 'hard'] as const).map((diff) => {
+                const d = analytics.diffAgg[diff];
+                const att = d.correct + d.incorrect;
+                const acc = att > 0 ? Math.round((d.correct / att) * 100) : null;
+                const avgT = d.count > 0 ? Math.round(d.time / d.count) : 0;
+                return (
+                  <div key={diff} style={{ padding: '0.85rem', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                      <span className={`badge badge-${diff}`} style={{ textTransform: 'capitalize' }}>{diff}</span>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{att} Attempted</span>
+                    </div>
+                    <div style={{ fontSize: '1.3rem', fontWeight: 700 }}>
+                      {acc !== null ? `${acc}%` : '—'}
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                      Avg Time: {avgT}s / question
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Subject-wise Accuracy */}
+          <div className="card">
+            <h2 style={{ fontSize: '1.1rem', marginBottom: '0.85rem' }}>Subject-wise Performance</h2>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
@@ -97,7 +219,7 @@ export const PerformanceAnalysisPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(subjectAgg).map(([subj, d]) => {
+                  {Object.entries(analytics.subjectAgg).map(([subj, d]) => {
                     const att = d.correct + d.incorrect;
                     const acc = att > 0 ? Math.round((d.correct / att) * 1000) / 10 : 0;
                     return (
@@ -116,12 +238,81 @@ export const PerformanceAnalysisPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="alert alert-info">
-            <span>
-              Note: JEE CBT reports raw scores and accuracy based on your submitted attempts. It
-              does not estimate official NTA percentiles, which require multi-shift normalization
-              across all exam candidates.
-            </span>
+          {/* Chapter Accuracy & Most Frequently Incorrect Topics */}
+          <div className="grid-2">
+            <div className="card">
+              <h2 style={{ fontSize: '1.05rem', marginBottom: '0.75rem' }}>Chapter Accuracy Breakdown</h2>
+              {analytics.chapters.length === 0 ? (
+                <p style={{ margin: 0, fontSize: '0.88rem' }}>No chapter-tagged attempts yet.</p>
+              ) : (
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Chapter</th>
+                        <th>Accuracy</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {analytics.chapters.map((c) => (
+                        <tr key={`${c.subject}-${c.chapter}`}>
+                          <td>
+                            <strong>{c.chapter}</strong>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{c.subject}</div>
+                          </td>
+                          <td>{c.accuracy}% ({c.correct}/{c.attempted})</td>
+                          <td>
+                            <span
+                              className={`badge ${
+                                c.classification === 'Strong'
+                                  ? 'badge-success'
+                                  : c.classification === 'Moderate'
+                                  ? 'badge-warning'
+                                  : 'badge-danger'
+                              }`}
+                            >
+                              {c.classification}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="card">
+              <h2 style={{ fontSize: '1.05rem', marginBottom: '0.75rem' }}>Most Frequently Incorrect Topics</h2>
+              {analytics.mostIncorrectTopics.length === 0 ? (
+                <p style={{ margin: 0, fontSize: '0.88rem' }}>No incorrect topic attempts recorded yet.</p>
+              ) : (
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Topic</th>
+                        <th>Incorrect</th>
+                        <th>Accuracy</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {analytics.mostIncorrectTopics.map((t) => (
+                        <tr key={`${t.subject}-${t.topic}`}>
+                          <td>
+                            <strong>{t.topic}</strong>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{t.subject}</div>
+                          </td>
+                          <td style={{ color: 'var(--status-danger)', fontWeight: 600 }}>{t.incorrect}</td>
+                          <td>{t.accuracy}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}

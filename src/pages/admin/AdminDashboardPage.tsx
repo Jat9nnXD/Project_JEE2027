@@ -92,6 +92,11 @@ export const AdminDashboardPage: React.FC = () => {
           <h3>Usage Statistics</h3>
           <p style={{ fontSize: '0.88rem', margin: 0 }}>View most attempted tests and platform metrics.</p>
         </Link>
+        <Link to="/admin/percentiles" className="card" style={{ textDecoration: 'none' }}>
+          <BarChart size={20} color="var(--accent-primary)" style={{ marginBottom: '0.5rem' }} />
+          <h3>Percentile Benchmarks</h3>
+          <p style={{ fontSize: '0.88rem', margin: 0 }}>Upload &amp; manage historical score-vs-percentile bands.</p>
+        </Link>
       </div>
     </div>
   );

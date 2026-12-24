@@ -72,7 +72,7 @@ export const ChapterPracticePage: React.FC = () => {
     setLoading(true);
     client
       .from('questions')
-      .select('*, options:question_options(*)')
+      .select('*, subject:subjects(name), chapter:chapters(name), options:question_options(*)')
       .eq('chapter_id', selectedChapterId)
       .eq('is_archived', false)
       .limit(50)

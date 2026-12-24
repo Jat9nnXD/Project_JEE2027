@@ -2,6 +2,8 @@ export type UserRole = 'student' | 'admin';
 
 export type QuestionType = 'mcq_single' | 'mcq_multi' | 'numerical';
 
+export type QuestionDifficulty = 'easy' | 'medium' | 'hard';
+
 export type VerificationStatus =
   | 'officially_verified'
   | 'independently_reviewed'
@@ -69,6 +71,7 @@ export interface Question {
   subject_id: string;
   chapter_id: string | null;
   topic: string;
+  difficulty: QuestionDifficulty | null;
   question_type: QuestionType;
   statement_en: string;
   statement_hi?: string | null;
@@ -205,6 +208,9 @@ export interface AttemptReviewItem {
   question_id: string;
   question_order: number;
   subject_name: string;
+  chapter_name: string;
+  topic: string;
+  difficulty: QuestionDifficulty | null;
   question_type: QuestionType;
   statement_en: string;
   image_url: string | null;
@@ -217,6 +223,24 @@ export interface AttemptReviewItem {
   selected_options: string[];
   numerical_response: string | null;
   time_spent_seconds: number;
+}
+
+export interface PercentileBenchmark {
+  id: string;
+  dataset_name: string;
+  exam_year: number | null;
+  session: string;
+  shift: string;
+  min_score: number;
+  max_score: number;
+  percentile_min: number;
+  percentile_max: number;
+  rank_min: number | null;
+  rank_max: number | null;
+  total_candidates_reference: number | null;
+  source_note: string;
+  is_active: boolean;
+  created_at: string;
 }
 
 export interface Bookmark {
