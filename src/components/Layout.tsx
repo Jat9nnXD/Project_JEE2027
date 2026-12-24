@@ -172,7 +172,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             aria-label="Switch interface language"
           >
             <Globe size={16} />
-            <span>{locale.toUpperCase()}</span>
+            <span className={styles.langLabel}>{locale.toUpperCase()}</span>
           </button>
 
           <button
