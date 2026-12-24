@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Clock, Cloud, CloudOff, Grid, Send } from 'lucide-react';
+import { Clock, Cloud, CloudOff, Grid, Send, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -488,11 +488,14 @@ export const ActiveExamPage: React.FC = () => {
   const currentResp = currentTQ ? responses[currentTQ.question_id] : undefined;
 
   const subjects = useMemo(() => {
-    const seen = new Map<string, { id: string; name: string; firstIndex: number }>();
+    const seen = new Map<string, { id: string; name: string; firstIndex: number; count: number }>();
     questions.forEach((tq, idx) => {
       const name = tq.subject?.name ?? 'General';
-      if (!seen.has(tq.subject_id)) {
-        seen.set(tq.subject_id, { id: tq.subject_id, name, firstIndex: idx });
+      const existing = seen.get(tq.subject_id);
+      if (!existing) {
+        seen.set(tq.subject_id, { id: tq.subject_id, name, firstIndex: idx, count: 1 });
+      } else {
+        existing.count += 1;
       }
     });
     return Array.from(seen.values());
@@ -500,14 +503,34 @@ export const ActiveExamPage: React.FC = () => {
 
   const sectionsForActiveSubject = useMemo(() => {
     if (!currentTQ) return [];
-    const seen = new Map<string, number>();
+    const seen = new Map<
+      string,
+      { name: string; firstIndex: number; count: number; pos: number; neg: number; qType: string }
+    >();
     questions.forEach((tq, idx) => {
-      if (tq.subject_id === currentTQ.subject_id && !seen.has(tq.section_name)) {
-        seen.set(tq.section_name, idx);
+      if (tq.subject_id === currentTQ.subject_id) {
+        const existing = seen.get(tq.section_name);
+        if (!existing) {
+          seen.set(tq.section_name, {
+            name: tq.section_name,
+            firstIndex: idx,
+            count: 1,
+            pos: tq.marks_positive,
+            neg: tq.marks_negative,
+            qType: tq.question?.question_type ?? 'mcq_single',
+          });
+        } else {
+          existing.count += 1;
+        }
       }
     });
-    return Array.from(seen.entries()).map(([name, firstIndex]) => ({ name, firstIndex }));
+    return Array.from(seen.values());
   }, [currentTQ, questions]);
+
+  const activeSectionMeta = useMemo(
+    () => sectionsForActiveSubject.find((s) => s.name === currentTQ?.section_name) ?? null,
+    [sectionsForActiveSubject, currentTQ?.section_name]
+  );
 
   const navigateToQuestion = useCallback(
     (nextIdx: number) => {
@@ -652,11 +675,12 @@ export const ActiveExamPage: React.FC = () => {
 
   return (
     <div className={styles.cbtShell}>
-      {/* Header */}
+      {/* Compact NTA Examination Header */}
       <header className={styles.cbtHeader}>
-        <div>
+        <div className={styles.headerLeft}>
           <div className={styles.headerTitle}>
-            JEE Main Mock Test <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>• {test.title}</span>
+            JEE Main Mock Test{' '}
+            <span className={styles.headerPaperName}>• {test.title}</span>
           </div>
           <div className={styles.headerMeta}>
             Candidate: {profile?.full_name || profile?.email || 'Student'}
@@ -665,7 +689,7 @@ export const ActiveExamPage: React.FC = () => {
 
         <div className={styles.headerControls}>
           <span className={styles.syncBadge} title="Response synchronization status">
-            {syncState === 'offline' ? <CloudOff size={15} /> : <Cloud size={15} />}
+            {syncState === 'offline' ? <CloudOff size={14} /> : <Cloud size={14} />}
             <span>
               {syncState === 'synced' && t.exam.synced}
               {syncState === 'syncing' && t.exam.syncing}
@@ -685,17 +709,17 @@ export const ActiveExamPage: React.FC = () => {
 
           <button
             type="button"
-            className={`btn btn-secondary btn-sm ${styles.paletteToggleBtn}`}
+            className={styles.paletteToggleBtn}
             onClick={() => setPaletteOpen((p) => !p)}
             aria-label="Toggle question palette"
           >
-            <Grid size={16} />
+            <Grid size={15} />
             <span>Palette</span>
           </button>
 
           <button
             type="button"
-            className="btn btn-primary btn-sm"
+            className={styles.submitBtn}
             onClick={() => {
               if (attempt) {
                 setModalSecondsLeft(
@@ -705,7 +729,7 @@ export const ActiveExamPage: React.FC = () => {
               setShowSubmitModal(true);
             }}
           >
-            <Send size={14} />
+            <Send size={13} />
             <span>{t.exam.submitTest}</span>
           </button>
         </div>
@@ -713,20 +737,37 @@ export const ActiveExamPage: React.FC = () => {
 
       {timeWarning && (
         <div
-          className="alert alert-warning"
-          style={{ borderRadius: 0, borderLeft: 0, borderRight: 0, borderTop: 0, padding: '0.45rem 1rem', justifyContent: 'space-between' }}
+          role="status"
+          style={{
+            backgroundColor: '#FFFBEB',
+            borderBottom: '1px solid #F59E0B',
+            color: '#92400E',
+            padding: '0.35rem 0.9rem',
+            fontSize: '0.8rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexShrink: 0,
+          }}
         >
           <span><strong>Time Notice:</strong> {timeWarning}</span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTimeWarning(null)}>Dismiss</button>
+          <button
+            type="button"
+            className={styles.ntaBtn}
+            style={{ minHeight: 26, padding: '0.15rem 0.5rem', fontSize: '0.74rem' }}
+            onClick={() => setTimeWarning(null)}
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
-      {/* Main CBT Area */}
+      {/* Main 75% Question / 25% Palette Workspace */}
       <div className={styles.cbtMain}>
         <section className={styles.questionArea}>
-          {/* Subject & Section Tabs */}
-          <div className={styles.subjectBar} role="tablist" aria-label="Subjects and Sections" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+          {/* Horizontal Subject Tabs */}
+          <div className={styles.subjectBar} role="tablist" aria-label="Subjects">
+            <div className={styles.tabGroup}>
               {subjects.map((subj) => {
                 const isActive = currentTQ.subject_id === subj.id;
                 return (
@@ -735,27 +776,31 @@ export const ActiveExamPage: React.FC = () => {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
+                    aria-label={subj.name}
+                    className={`${styles.subjectTab} ${isActive ? styles.subjectTabActive : ''}`}
                     onClick={() => navigateToQuestion(subj.firstIndex)}
                   >
-                    {subj.name}
+                    <span>{subj.name}</span>
+                    <span className={styles.tabCount} aria-hidden="true">{subj.count}</span>
                   </button>
                 );
               })}
             </div>
+
             {sectionsForActiveSubject.length > 1 && (
-              <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Section:</span>
+              <div className={styles.tabGroup}>
+                <span style={{ fontSize: '0.76rem', color: '#475569', fontWeight: 600 }}>Section:</span>
                 {sectionsForActiveSubject.map((sec) => {
                   const isSecActive = currentTQ.section_name === sec.name;
                   return (
                     <button
                       key={sec.name}
                       type="button"
-                      className={`btn btn-sm ${isSecActive ? 'btn-primary' : 'btn-ghost'}`}
+                      aria-label={sec.name}
+                      className={`${styles.sectionTab} ${isSecActive ? styles.sectionTabActive : ''}`}
                       onClick={() => navigateToQuestion(sec.firstIndex)}
                     >
-                      {sec.name}
+                      {sec.name} ({sec.count})
                     </button>
                   );
                 })}
@@ -763,26 +808,47 @@ export const ActiveExamPage: React.FC = () => {
             )}
           </div>
 
+          {/* Section Metadata & Instructions Strip */}
+          {activeSectionMeta && (
+            <div className={styles.sectionBar}>
+              <span>
+                <strong>{currentTQ.subject?.name ?? 'Subject'} • {activeSectionMeta.name}</strong>
+                {' — '}
+                {activeSectionMeta.count} Question{activeSectionMeta.count === 1 ? '' : 's'}
+                {' • '}
+                {activeSectionMeta.qType === 'numerical'
+                  ? 'Numerical Value Answer'
+                  : activeSectionMeta.qType === 'mcq_multi'
+                  ? 'Multiple Correct Options'
+                  : 'Single Correct Option'}
+              </span>
+              <span>
+                Marking: <strong>+{activeSectionMeta.pos}</strong> correct,{' '}
+                <strong>{activeSectionMeta.neg}</strong> incorrect, <strong>0</strong> unattempted
+              </span>
+            </div>
+          )}
+
           {/* Question Header */}
           <div className={styles.questionHeader}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <div className={styles.qHeaderLeft}>
               <strong>Question No. {currentTQ.question_order}</strong>
-              <span className="badge badge-neutral">{currentTQ.section_name}</span>
-              <span className="badge badge-info">
+              <span className={styles.qTypeTag}>{currentTQ.section_name}</span>
+              <span className={styles.qTypeTag}>
                 {q?.question_type.replace('_', ' ').toUpperCase()}
               </span>
             </div>
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              Marks: <strong style={{ color: 'var(--status-success)' }}>+{currentTQ.marks_positive}</strong> /{' '}
-              <strong style={{ color: 'var(--status-danger)' }}>{currentTQ.marks_negative}</strong>
+            <div className={styles.qMarksInfo}>
+              Marks: <span className={styles.markPos}>+{currentTQ.marks_positive}</span> /{' '}
+              <span className={styles.markNeg}>{currentTQ.marks_negative}</span>
             </div>
           </div>
 
-          {/* Question Body */}
+          {/* White Question Body */}
           <div className={styles.questionBody}>
             {q && (
               <>
-                <div style={{ fontSize: '1.02rem', lineHeight: 1.65 }}>
+                <div className={styles.questionStem}>
                   <MathText text={q.statement_en} />
                 </div>
 
@@ -791,21 +857,24 @@ export const ActiveExamPage: React.FC = () => {
                     <img
                       src={q.image_url}
                       alt={`Question ${currentTQ.question_order} diagram`}
-                      style={{ maxWidth: '100%', maxHeight: '340px', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}
+                      style={{ maxWidth: '100%', maxHeight: '340px', border: '1px solid #CBD5E1', borderRadius: '3px' }}
                     />
                   </div>
                 )}
 
                 {q.question_type === 'numerical' ? (
-                  <div className="form-group" style={{ maxWidth: '280px', marginTop: '1.25rem' }}>
-                    <label htmlFor="cbt-num-input" className="form-label">
+                  <div className={styles.numInputWrap}>
+                    <label
+                      htmlFor="cbt-num-input"
+                      style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#1E293B' }}
+                    >
                       Enter Numerical Answer
                     </label>
                     <input
                       id="cbt-num-input"
                       type="text"
                       inputMode="decimal"
-                      className="form-input"
+                      className={styles.numInput}
                       value={currentResp?.numerical_response ?? ''}
                       onChange={(e) => handleNumericalChange(e.target.value)}
                       placeholder="e.g. 42 or 3.14"
@@ -819,19 +888,31 @@ export const ActiveExamPage: React.FC = () => {
                       .map((opt) => {
                         const isSelected =
                           currentResp?.selected_options.includes(opt.option_label) ?? false;
+                        const isMulti = q.question_type === 'mcq_multi';
                         return (
                           <button
                             key={opt.option_label}
                             type="button"
+                            aria-pressed={isSelected}
                             className={`${styles.optionBtn} ${isSelected ? styles.optionBtnSelected : ''}`}
                             onClick={() => handleOptionSelect(opt.option_label)}
                           >
-                            <strong style={{ minWidth: '1.6rem' }}>({opt.option_label})</strong>
-                            <div style={{ flex: 1 }}>
+                            <span
+                              className={isMulti ? styles.checkboxSquare : styles.radioCircle}
+                              aria-hidden="true"
+                            />
+                            <strong style={{ minWidth: '1.65rem', color: '#0F172A' }}>
+                              ({opt.option_label})
+                            </strong>
+                            <div style={{ flex: 1, minWidth: 0 }}>
                               <MathText text={opt.option_text_en} />
                               {opt.image_url && (
                                 <div style={{ marginTop: '0.4rem' }}>
-                                  <img src={opt.image_url} alt={`Option ${opt.option_label}`} style={{ maxHeight: '140px' }} />
+                                  <img
+                                    src={opt.image_url}
+                                    alt={`Option ${opt.option_label}`}
+                                    style={{ maxWidth: '100%', maxHeight: '140px' }}
+                                  />
                                 </div>
                               )}
                             </div>
@@ -844,33 +925,45 @@ export const ActiveExamPage: React.FC = () => {
             )}
           </div>
 
-          {/* Footer Controls */}
+          {/* Sticky Bottom Control Bar */}
           <footer className={styles.cbtFooter}>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={handleMarkForReview}>
+            <div className={styles.footerGroup}>
+              <button
+                type="button"
+                className={`${styles.ntaBtn} ${styles.ntaBtnReview}`}
+                onClick={handleMarkForReview}
+              >
                 {t.exam.markForReview}
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={handleClearResponse}>
+              <button
+                type="button"
+                className={`${styles.ntaBtn} ${styles.ntaBtnClear}`}
+                onClick={handleClearResponse}
+              >
                 {t.exam.clearResponse}
               </button>
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div className={styles.footerGroup}>
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className={styles.ntaBtn}
                 disabled={currentIndex === 0}
                 onClick={() => navigateToQuestion(currentIndex - 1)}
               >
                 {t.exam.previousQuestion}
               </button>
-              <button type="button" className="btn btn-success btn-sm" onClick={handleSaveAndNext}>
+              <button
+                type="button"
+                className={`${styles.ntaBtn} ${styles.ntaBtnSave}`}
+                onClick={handleSaveAndNext}
+              >
                 {t.exam.saveAndNext}
               </button>
             </div>
           </footer>
         </section>
 
-        {/* Question Palette Sidebar / Drawer */}
+        {/* Right-Side NTA Question Palette / Mobile Drawer */}
         {paletteOpen && (
           <div className={styles.paletteBackdrop} onClick={() => setPaletteOpen(false)} />
         )}
@@ -878,82 +971,93 @@ export const ActiveExamPage: React.FC = () => {
           className={`${styles.palettePanel} ${paletteOpen ? styles.palettePanelOpen : ''}`}
           aria-label={t.exam.questionPalette}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '0.95rem' }}>{t.exam.questionPalette}</h3>
-          </div>
-
-          {/* Legend */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem', fontSize: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span className={`${styles.paletteBtn} ${styles.status_answered}`} style={{ width: 22, height: 22, fontSize: '0.7rem' }}>{counts.answered}</span>
+          {/* Status Legend Box */}
+          <div className={styles.paletteLegendBox}>
+            <div className={styles.legendItem}>
+              <span className={`${styles.legendBadge} ${styles.status_answered}`}>{counts.answered}</span>
               <span>{t.exam.answered}</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span className={`${styles.paletteBtn} ${styles.status_not_answered}`} style={{ width: 22, height: 22, fontSize: '0.7rem' }}>{counts.not_answered}</span>
+            <div className={styles.legendItem}>
+              <span className={`${styles.legendBadge} ${styles.status_not_answered}`}>{counts.not_answered}</span>
               <span>{t.exam.notAnswered}</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span className={`${styles.paletteBtn} ${styles.status_not_visited}`} style={{ width: 22, height: 22, fontSize: '0.7rem' }}>{counts.not_visited}</span>
+            <div className={styles.legendItem}>
+              <span className={`${styles.legendBadge} ${styles.status_not_visited}`}>{counts.not_visited}</span>
               <span>{t.exam.notVisited}</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span className={`${styles.paletteBtn} ${styles.status_marked_for_review}`} style={{ width: 22, height: 22, fontSize: '0.7rem' }}>{counts.marked_for_review}</span>
+            <div className={styles.legendItem}>
+              <span className={`${styles.legendBadge} ${styles.status_marked_for_review}`}>{counts.marked_for_review}</span>
               <span>Marked</span>
             </div>
-            <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span className={`${styles.paletteBtn} ${styles.status_answered_and_marked}`} style={{ width: 22, height: 22, fontSize: '0.7rem' }}>{counts.answered_and_marked}</span>
+            <div className={styles.legendItem} style={{ gridColumn: '1 / -1' }}>
+              <span className={`${styles.legendBadge} ${styles.status_answered_and_marked}`}>{counts.answered_and_marked}</span>
               <span>{t.exam.answeredAndMarked}</span>
             </div>
           </div>
 
-          {/* Question Grid */}
-          <div className={styles.paletteGrid}>
-            {questions.map((item, idx) => {
-              const st = responses[item.question_id]?.palette_status ?? 'not_visited';
-              return (
-                <PaletteButton
-                  key={item.id}
-                  index={idx}
-                  order={item.question_order}
-                  status={st}
-                  isActive={idx === currentIndex}
-                  onSelect={navigateToQuestion}
-                />
-              );
-            })}
+          {/* Blue Subject Header Strip */}
+          <div className={styles.paletteSubjectHeader}>
+            <span>{t.exam.questionPalette}</span>
+            <button
+              type="button"
+              className={styles.paletteCloseMobile}
+              onClick={() => setPaletteOpen(false)}
+              aria-label="Close palette"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          {/* 5-Column Question Grid */}
+          <div className={styles.paletteGridWrap}>
+            <div className={styles.paletteGrid}>
+              {questions.map((item, idx) => {
+                const st = responses[item.question_id]?.palette_status ?? 'not_visited';
+                return (
+                  <PaletteButton
+                    key={item.id}
+                    index={idx}
+                    order={item.question_order}
+                    status={st}
+                    isActive={idx === currentIndex}
+                    onSelect={navigateToQuestion}
+                  />
+                );
+              })}
+            </div>
           </div>
         </aside>
       </div>
 
       {/* Submission Confirmation Modal */}
       {showSubmitModal && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal-dialog">
-            <h2 style={{ marginBottom: '0.5rem' }}>{t.exam.confirmSubmitTitle}</h2>
-            <p style={{ fontSize: '0.9rem' }}>{t.exam.confirmSubmitWarning}</p>
+        <div className={styles.modalBackdropNta} role="dialog" aria-modal="true">
+          <div className={styles.modalDialogNta}>
+            <h2 style={{ margin: '0 0 0.35rem 0', fontSize: '1.15rem', color: '#0F172A' }}>
+              {t.exam.confirmSubmitTitle}
+            </h2>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: '#475569' }}>
+              {t.exam.confirmSubmitWarning}
+            </p>
 
-            <div className="table-wrap" style={{ margin: '1rem 0' }}>
-              <table className="data-table">
-                <tbody>
-                  <tr>
-                    <td>Remaining Time</td>
-                    <td>
-                      <strong className="mono">{formatCountdown(modalSecondsLeft)}</strong>
-                    </td>
-                  </tr>
-                  <tr><td>Total Questions</td><td><strong>{questions.length}</strong></td></tr>
-                  <tr><td>Answered</td><td><strong>{counts.answered}</strong></td></tr>
-                  <tr><td>Answered &amp; Marked for Review</td><td><strong>{counts.answered_and_marked}</strong></td></tr>
-                  <tr><td>Marked for Review (Unanswered)</td><td><strong>{counts.marked_for_review}</strong></td></tr>
-                  <tr><td>Unanswered (Not Answered + Not Visited)</td><td><strong>{counts.not_answered + counts.not_visited}</strong></td></tr>
-                </tbody>
-              </table>
-            </div>
+            <table className={styles.modalTableNta}>
+              <tbody>
+                <tr>
+                  <td>Remaining Time</td>
+                  <td><strong className="mono">{formatCountdown(modalSecondsLeft)}</strong></td>
+                </tr>
+                <tr><td>Total Questions</td><td><strong>{questions.length}</strong></td></tr>
+                <tr><td>Answered</td><td><strong>{counts.answered}</strong></td></tr>
+                <tr><td>Answered &amp; Marked for Review</td><td><strong>{counts.answered_and_marked}</strong></td></tr>
+                <tr><td>Marked for Review (Unanswered)</td><td><strong>{counts.marked_for_review}</strong></td></tr>
+                <tr><td>Unanswered (Not Answered + Not Visited)</td><td><strong>{counts.not_answered + counts.not_visited}</strong></td></tr>
+              </tbody>
+            </table>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className={styles.ntaBtn}
                 onClick={() => setShowSubmitModal(false)}
                 disabled={submitting}
               >
@@ -961,7 +1065,7 @@ export const ActiveExamPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="btn btn-primary"
+                className={styles.submitBtn}
                 onClick={() => handleFinalSubmit(false)}
                 disabled={submitting}
               >
@@ -975,26 +1079,26 @@ export const ActiveExamPage: React.FC = () => {
       {/* Fullscreen Enforcement Modal (45-second grace period) */}
       {fullscreenLost && (
         <div
-          className="modal-backdrop"
+          className={styles.modalBackdropNta}
           role="alertdialog"
           aria-modal="true"
-          style={{ zIndex: 2000, backgroundColor: 'rgba(15, 23, 42, 0.92)' }}
+          style={{ zIndex: 2000, backgroundColor: 'rgba(15, 23, 42, 0.9)' }}
         >
-          <div className="modal-dialog" style={{ maxWidth: '460px', textAlign: 'center' }}>
-            <h2 style={{ color: 'var(--status-danger)', marginBottom: '0.5rem' }}>
+          <div className={styles.modalDialogNta} style={{ maxWidth: '440px', textAlign: 'center' }}>
+            <h2 style={{ color: '#DC2626', margin: '0 0 0.5rem 0', fontSize: '1.15rem' }}>
               Fullscreen Mode Required
             </h2>
-            <p style={{ fontSize: '0.94rem', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.9rem', color: '#334155', margin: '0 0 1rem 0' }}>
               You exited fullscreen mode. You must re-enter fullscreen within{' '}
-              <strong className="mono" style={{ color: 'var(--status-danger)', fontSize: '1.15rem' }}>
+              <strong className="mono" style={{ color: '#DC2626', fontSize: '1.1rem' }}>
                 {fsSecondsLeft}s
               </strong>{' '}
               or your examination will automatically end and submit.
             </p>
             <button
               type="button"
-              className="btn btn-primary"
-              style={{ width: '100%' }}
+              className={styles.submitBtn}
+              style={{ width: '100%', justifyContent: 'center', padding: '0.55rem 1rem' }}
               onClick={handleReenterFullscreen}
               disabled={submitting}
             >
