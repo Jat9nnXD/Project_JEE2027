@@ -25,6 +25,7 @@ const PreviousYearPapersPage = lazy(() => import('./pages/PreviousYearPapersPage
 const SubjectPracticePage = lazy(() => import('./pages/SubjectPracticePage').then((m) => ({ default: m.SubjectPracticePage })));
 const ChapterPracticePage = lazy(() => import('./pages/ChapterPracticePage').then((m) => ({ default: m.ChapterPracticePage })));
 const BookmarksPage = lazy(() => import('./pages/BookmarksPage').then((m) => ({ default: m.BookmarksPage })));
+const RevisionCentrePage = lazy(() => import('./pages/RevisionCentrePage').then((m) => ({ default: m.RevisionCentrePage })));
 const ExamInstructionsPage = lazy(() => import('./pages/ExamInstructionsPage').then((m) => ({ default: m.ExamInstructionsPage })));
 const ActiveExamPage = lazy(() => import('./pages/ActiveExamPage').then((m) => ({ default: m.ActiveExamPage })));
 const ExamResultsPage = lazy(() => import('./pages/ExamResultsPage').then((m) => ({ default: m.ExamResultsPage })));
@@ -82,6 +83,7 @@ export function App() {
                   <Route path="/pyqs" element={<ProtectedRoute><WithLayout><PreviousYearPapersPage /></WithLayout></ProtectedRoute>} />
                   <Route path="/practice/subject" element={<ProtectedRoute><WithLayout><SubjectPracticePage /></WithLayout></ProtectedRoute>} />
                   <Route path="/practice/chapter" element={<ProtectedRoute><WithLayout><ChapterPracticePage /></WithLayout></ProtectedRoute>} />
+                  <Route path="/revision" element={<ProtectedRoute><WithLayout><RevisionCentrePage /></WithLayout></ProtectedRoute>} />
                   <Route path="/bookmarks" element={<ProtectedRoute><WithLayout><BookmarksPage /></WithLayout></ProtectedRoute>} />
                   <Route path="/exam/:testId/instructions" element={<ProtectedRoute><WithLayout><ExamInstructionsPage /></WithLayout></ProtectedRoute>} />
 

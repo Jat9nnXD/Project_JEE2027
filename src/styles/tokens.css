@@ -1,14 +1,14 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg-page: #F5F7FB;
-  --bg-surface: #F8FAFC;
+  --bg-page: #F8FAFC;
+  --bg-surface: #F1F5F9;
   --bg-surface-elevated: #FFFFFF;
   --bg-muted: #EEF2F7;
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
 
-  --text-primary: #172033;
+  --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
 
@@ -17,13 +17,13 @@
   --accent-soft: #EFF6FF;
   --accent-text: #1D4ED8;
 
-  --status-success: #15803D;
+  --status-success: #16A34A;
   --status-success-bg: #F0FDF4;
-  --status-danger: #B91C1C;
+  --status-danger: #DC2626;
   --status-danger-bg: #FEF2F2;
-  --status-warning: #B45309;
+  --status-warning: #F59E0B;
   --status-warning-bg: #FFFBEB;
-  --status-info: #0369A1;
+  --status-info: #0284C7;
   --status-info-bg: #F0F9FF;
 
   /* NTA CBT Palette Colors */
@@ -36,9 +36,9 @@
   --cbt-marked-bg: #7C3AED;
   --cbt-marked-text: #FFFFFF;
 
-  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.05);
-  --shadow-md: 0 4px 14px rgba(23, 32, 51, 0.08);
-  --shadow-lg: 0 10px 28px rgba(23, 32, 51, 0.12);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -56,11 +56,11 @@
 [data-theme='dark'] {
   color-scheme: dark;
   --bg-page: #0B1220;
-  --bg-surface: #111A2B;
-  --bg-surface-elevated: #151F30;
-  --bg-muted: #1E293B;
-  --border-subtle: #263449;
-  --border-strong: #33455E;
+  --bg-surface: #111C2E;
+  --bg-surface-elevated: #17243A;
+  --bg-muted: #1E2D45;
+  --border-subtle: #26364D;
+  --border-strong: #354965;
 
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
@@ -68,7 +68,7 @@
 
   --accent-primary: #3B82F6;
   --accent-primary-hover: #60A5FA;
-  --accent-soft: #172554;
+  --accent-soft: rgba(59, 130, 246, 0.16);
   --accent-text: #93C5FD;
 
   --status-success: #22C55E;
@@ -90,7 +90,7 @@
   --cbt-marked-bg: #7C3AED;
   --cbt-marked-text: #FFFFFF;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
 }

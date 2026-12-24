@@ -24,10 +24,13 @@ import {
   ChevronDown,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
+import { supabase } from '../lib/supabase';
 import styles from './Layout.module.css';
 
 interface LayoutProps {
@@ -40,7 +43,46 @@ interface PlannerTaskPreview {
   completed: boolean;
 }
 
+interface SearchHit {
+  label: string;
+  subtitle: string;
+  to: string;
+  category: 'Page' | 'Chapter' | 'Mock Test';
+}
+
 const SIDEBAR_STORAGE_KEY = 'easy_learns_sidebar_collapsed';
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/dashboard': 'Overview',
+  '/tests': 'Mock Tests',
+  '/pyqs': 'PYQ Papers',
+  '/practice/subject': 'Practice Questions',
+  '/practice/chapter': 'Chapter-wise PYQs',
+  '/revision': 'Revision Centre',
+  '/bookmarks': 'Bookmarks',
+  '/analytics': 'Performance Analytics',
+  '/planner': 'Study Planner',
+  '/leaderboard': 'Leaderboard',
+  '/history': 'Test History',
+  '/profile': 'My Profile',
+  '/settings': 'Account Settings',
+  '/admin': 'Admin Dashboard',
+  '/admin/questions': 'Question Bank',
+  '/admin/tests': 'Test Management',
+};
+
+const QUICK_NAV_ITEMS: SearchHit[] = [
+  { label: 'Overview Dashboard', subtitle: 'Stats, Readiness Score & weekly activity', to: '/dashboard', category: 'Page' },
+  { label: 'Practice Questions', subtitle: 'Subject-wise Physics, Chemistry & Maths', to: '/practice/subject', category: 'Page' },
+  { label: 'Chapter-wise PYQs', subtitle: 'Filtered PYQ practice & Learn/Test modes', to: '/practice/chapter', category: 'Page' },
+  { label: 'Mock Test Centre', subtitle: 'Full-length NTA CBT examinations', to: '/tests', category: 'Page' },
+  { label: 'Performance Analytics', subtitle: 'Exam Readiness Score & topic breakdown', to: '/analytics', category: 'Page' },
+  { label: 'Revision Centre', subtitle: 'Incorrect, bookmarked & marked-for-review Qs', to: '/revision', category: 'Page' },
+  { label: 'Bookmarks', subtitle: 'Saved questions for quick revision', to: '/bookmarks', category: 'Page' },
+  { label: 'My Profile', subtitle: 'Avatar, Student ID, target percentile & stats', to: '/profile', category: 'Page' },
+  { label: 'Study Planner', subtitle: 'Daily targets & revision checklist', to: '/planner', category: 'Page' },
+  { label: 'Leaderboard', subtitle: 'Community mock test rankings', to: '/leaderboard', category: 'Page' },
+];
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, profile, isAdmin, isConfigured, signOut } = useAuth();
@@ -61,9 +103,74 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [pendingPlannerTasks, setPendingPlannerTasks] = useState<PlannerTaskPreview[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [remoteHits, setRemoteHits] = useState<SearchHit[]>([]);
 
   const notifRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen || !supabase) return;
+    const q = searchQuery.trim();
+    if (q.length < 2) {
+      return;
+    }
+    let cancelled = false;
+    const id = window.setTimeout(async () => {
+      if (!supabase) return;
+      const [{ data: chapData }, { data: testData }] = await Promise.all([
+        supabase
+          .from('chapters')
+          .select('name, subject:subjects(name)')
+          .ilike('name', `%${q}%`)
+          .limit(5),
+        supabase
+          .from('tests')
+          .select('id, title, total_questions')
+          .eq('is_published', true)
+          .ilike('title', `%${q}%`)
+          .limit(5),
+      ]);
+      if (cancelled) return;
+      const hits: SearchHit[] = [];
+      for (const c of (chapData as unknown as Array<{ name: string; subject?: { name: string } | null }>) ?? []) {
+        hits.push({
+          label: c.name,
+          subtitle: c.subject?.name ? `${c.subject.name} chapter` : 'Chapter-wise PYQs',
+          to: '/practice/chapter',
+          category: 'Chapter',
+        });
+      }
+      for (const test of (testData as Array<{ id: string; title: string; total_questions: number }>) ?? []) {
+        hits.push({
+          label: test.title,
+          subtitle: `${test.total_questions} Questions • Mock Test`,
+          to: `/exam/${test.id}/instructions`,
+          category: 'Mock Test',
+        });
+      }
+      setRemoteHits(hits);
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+    };
+  }, [searchOpen, searchQuery]);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -162,9 +269,29 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <span className={styles.brandMark}>EL</span>
             <span>{t.brand.name}</span>
           </Link>
+          {ROUTE_TITLES[location.pathname] && (
+            <span className={styles.pageTitlePill}>{ROUTE_TITLES[location.pathname]}</span>
+          )}
         </div>
 
         <div className={styles.topbarRight}>
+          {user && (
+            <button
+              type="button"
+              className={styles.searchTrigger}
+              onClick={() => {
+                setSearchQuery('');
+                setRemoteHits([]);
+                setSearchOpen(true);
+              }}
+              aria-label="Global search"
+              title="Search pages, chapters & mock tests (Ctrl+K)"
+            >
+              <Search size={15} />
+              <span className={styles.searchLabel}>Search</span>
+              <span className={styles.searchKbd}>Ctrl K</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-sm"
@@ -380,6 +507,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <Layers size={17} />
                 <span className={styles.navLabel}>{t.nav.chapterPractice}</span>
               </NavLink>
+              <NavLink to="/revision" className={navClass} onClick={closeDrawer} title="Revision Centre">
+                <RotateCcw size={17} />
+                <span className={styles.navLabel}>Revision Centre</span>
+              </NavLink>
               <NavLink to="/bookmarks" className={navClass} onClick={closeDrawer} title={t.nav.bookmarks}>
                 <Bookmark size={17} />
                 <span className={styles.navLabel}>{t.nav.bookmarks}</span>
@@ -485,6 +616,77 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <span>Analytics</span>
           </NavLink>
         </nav>
+      )}
+
+      {searchOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Global search"
+          onClick={() => setSearchOpen(false)}
+          style={{ alignItems: 'flex-start', paddingTop: '10vh' }}
+        >
+          <div
+            className="modal-dialog"
+            style={{ maxWidth: '560px', padding: 0, overflow: 'hidden' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.85rem 1rem', borderBottom: '1px solid var(--border-subtle)' }}>
+              <Search size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+              <input
+                type="text"
+                autoFocus
+                className="form-input"
+                placeholder="Search pages, chapters, or mock tests..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{ border: 'none', padding: '0.2rem 0', backgroundColor: 'transparent', outline: 'none', boxShadow: 'none' }}
+              />
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSearchOpen(false)}>
+                Esc
+              </button>
+            </div>
+            <div style={{ maxHeight: '340px', overflowY: 'auto', padding: '0.5rem' }}>
+              {[
+                ...QUICK_NAV_ITEMS.filter(
+                  (item) =>
+                    !searchQuery.trim() ||
+                    item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+                    item.subtitle.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                ),
+                ...(searchQuery.trim().length >= 2 ? remoteHits : []),
+              ].map((hit) => (
+                <Link
+                  key={`${hit.category}-${hit.to}-${hit.label}`}
+                  to={hit.to}
+                  onClick={() => setSearchOpen(false)}
+                  className={styles.dropdownItem}
+                  style={{ borderRadius: 'var(--radius-sm)', justifyContent: 'space-between' }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{hit.label}</div>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {hit.subtitle}
+                    </div>
+                  </div>
+                  <span className="badge badge-neutral" style={{ flexShrink: 0 }}>{hit.category}</span>
+                </Link>
+              ))}
+              {searchQuery.trim().length >= 2 &&
+                remoteHits.length === 0 &&
+                QUICK_NAV_ITEMS.filter(
+                  (i) =>
+                    i.label.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+                    i.subtitle.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                ).length === 0 && (
+                  <div style={{ padding: '1.25rem', textAlign: 'center', fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+                    No matching pages, chapters, or mock tests found.
+                  </div>
+                )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

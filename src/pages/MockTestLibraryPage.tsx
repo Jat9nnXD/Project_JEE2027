@@ -173,9 +173,20 @@ export const MockTestLibraryPage: React.FC<MockTestLibraryPageProps> = ({
           {filtered.map((test) => {
             const { active, completedCount, latestCompleted } = getTestAttemptInfo(test.id);
             return (
-              <div key={test.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
-                  <span className="badge badge-info">{test.category.replace('_', ' ')}</span>
+              <div key={test.id} className="card card-interactive" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                    <span className="badge badge-info" style={{ textTransform: 'capitalize' }}>
+                      {test.category.replace('_', ' ')}
+                    </span>
+                    {active ? (
+                      <span className="badge badge-warning">In Progress</span>
+                    ) : completedCount > 0 ? (
+                      <span className="badge badge-success">Completed ({completedCount})</span>
+                    ) : (
+                      <span className="badge badge-neutral">Not Started</span>
+                    )}
+                  </div>
                   {test.exam_year && <span className="badge badge-neutral">{test.exam_year}</span>}
                 </div>
 
