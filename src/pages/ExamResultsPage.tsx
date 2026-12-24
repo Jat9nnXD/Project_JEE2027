@@ -99,11 +99,18 @@ export const ExamResultsPage: React.FC = () => {
           <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>{result.accuracy_percent}%</div>
         </div>
         <div className="card">
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Attempt Breakdown</div>
-          <div style={{ fontSize: '0.95rem', marginTop: '0.35rem' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Attempt &amp; Negative Marks</div>
+          <div style={{ fontSize: '0.92rem', marginTop: '0.35rem' }}>
             <span style={{ color: 'var(--status-success)', fontWeight: 600 }}>{result.correct_count} Correct</span> •{' '}
             <span style={{ color: 'var(--status-danger)', fontWeight: 600 }}>{result.incorrect_count} Wrong</span> •{' '}
             <span>{result.unattempted_count} Skipped</span>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: 'var(--status-danger)', marginTop: '0.25rem', fontWeight: 600 }}>
+            Negative Marks:{' '}
+            {(result.question_results ?? []).reduce(
+              (acc, qr) => (qr.marks_awarded < 0 ? acc + qr.marks_awarded : acc),
+              0
+            )}
           </div>
         </div>
         <div className="card">

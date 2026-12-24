@@ -45,10 +45,12 @@ export const ActiveExamPage: React.FC = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [timeWarning, setTimeWarning] = useState<string | null>(null);
 
   const pendingBufferKey = `jee_cbt_pending_${attemptId}`;
   const debounceTimerRef = useRef<number | null>(null);
   const autoSubmittedRef = useRef(false);
+  const warnedThresholdsRef = useRef<Set<number>>(new Set());
 
   // Load attempt, test, questions, and existing server + local responses
   useEffect(() => {
@@ -267,12 +269,32 @@ export const ActiveExamPage: React.FC = () => {
   // Server-synchronized countdown & per-question time tracking
   useEffect(() => {
     if (loading || !attempt) return;
+    const totalDurationSec = (test?.duration_minutes ?? 180) * 60;
     const timer = window.setInterval(() => {
       const rem = Math.max(
         0,
         Math.floor((new Date(attempt.expires_at).getTime() - Date.now()) / 1000)
       );
       setSecondsLeft(rem);
+
+      const thresholds: Array<{ mins: number; secs: number }> = [
+        { mins: 30, secs: 1800 },
+        { mins: 15, secs: 900 },
+        { mins: 5, secs: 300 },
+      ];
+      for (const th of thresholds) {
+        if (
+          totalDurationSec > th.secs &&
+          rem <= th.secs &&
+          rem > 0 &&
+          !warnedThresholdsRef.current.has(th.mins)
+        ) {
+          warnedThresholdsRef.current.add(th.mins);
+          const msg = `${th.mins} minutes remaining in your examination.`;
+          setTimeWarning(msg);
+          showToast(msg, 'warning');
+        }
+      }
 
       const currentQ = questions[currentIndex];
       if (currentQ) {
@@ -296,7 +318,7 @@ export const ActiveExamPage: React.FC = () => {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [attempt, currentIndex, handleFinalSubmit, loading, questions]);
+  }, [attempt, currentIndex, handleFinalSubmit, loading, questions, showToast, test?.duration_minutes]);
 
   const currentTQ = questions[currentIndex];
   const currentResp = currentTQ ? responses[currentTQ.question_id] : undefined;
@@ -311,6 +333,17 @@ export const ActiveExamPage: React.FC = () => {
     });
     return Array.from(seen.values());
   }, [questions]);
+
+  const sectionsForActiveSubject = useMemo(() => {
+    if (!currentTQ) return [];
+    const seen = new Map<string, number>();
+    questions.forEach((tq, idx) => {
+      if (tq.subject_id === currentTQ.subject_id && !seen.has(tq.section_name)) {
+        seen.set(tq.section_name, idx);
+      }
+    });
+    return Array.from(seen.entries()).map(([name, firstIndex]) => ({ name, firstIndex }));
+  }, [currentTQ, questions]);
 
   const navigateToQuestion = (nextIdx: number) => {
     if (nextIdx < 0 || nextIdx >= questions.length) return;
@@ -455,7 +488,9 @@ export const ActiveExamPage: React.FC = () => {
       {/* Header */}
       <header className={styles.cbtHeader}>
         <div>
-          <div className={styles.headerTitle}>{test.title}</div>
+          <div className={styles.headerTitle}>
+            JEE Main Mock Test <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>• {test.title}</span>
+          </div>
           <div className={styles.headerMeta}>
             Candidate: {profile?.full_name || profile?.email || 'Student'}
           </div>
@@ -501,26 +536,56 @@ export const ActiveExamPage: React.FC = () => {
         </div>
       </header>
 
+      {timeWarning && (
+        <div
+          className="alert alert-warning"
+          style={{ borderRadius: 0, borderLeft: 0, borderRight: 0, borderTop: 0, padding: '0.45rem 1rem', justifyContent: 'space-between' }}
+        >
+          <span><strong>Time Notice:</strong> {timeWarning}</span>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTimeWarning(null)}>Dismiss</button>
+        </div>
+      )}
+
       {/* Main CBT Area */}
       <div className={styles.cbtMain}>
         <section className={styles.questionArea}>
-          {/* Subject Tabs */}
-          <div className={styles.subjectBar} role="tablist" aria-label="Subjects">
-            {subjects.map((subj) => {
-              const isActive = currentTQ.subject_id === subj.id;
-              return (
-                <button
-                  key={subj.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={() => navigateToQuestion(subj.firstIndex)}
-                >
-                  {subj.name}
-                </button>
-              );
-            })}
+          {/* Subject & Section Tabs */}
+          <div className={styles.subjectBar} role="tablist" aria-label="Subjects and Sections" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+              {subjects.map((subj) => {
+                const isActive = currentTQ.subject_id === subj.id;
+                return (
+                  <button
+                    key={subj.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => navigateToQuestion(subj.firstIndex)}
+                  >
+                    {subj.name}
+                  </button>
+                );
+              })}
+            </div>
+            {sectionsForActiveSubject.length > 1 && (
+              <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Section:</span>
+                {sectionsForActiveSubject.map((sec) => {
+                  const isSecActive = currentTQ.section_name === sec.name;
+                  return (
+                    <button
+                      key={sec.name}
+                      type="button"
+                      className={`btn btn-sm ${isSecActive ? 'btn-primary' : 'btn-ghost'}`}
+                      onClick={() => navigateToQuestion(sec.firstIndex)}
+                    >
+                      {sec.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Question Header */}
@@ -698,12 +763,12 @@ export const ActiveExamPage: React.FC = () => {
             <div className="table-wrap" style={{ margin: '1rem 0' }}>
               <table className="data-table">
                 <tbody>
+                  <tr><td>Remaining Time</td><td><strong className="mono">{formatCountdown(secondsLeft)}</strong></td></tr>
                   <tr><td>Total Questions</td><td><strong>{questions.length}</strong></td></tr>
                   <tr><td>Answered</td><td><strong>{counts.answered}</strong></td></tr>
                   <tr><td>Answered &amp; Marked for Review</td><td><strong>{counts.answered_and_marked}</strong></td></tr>
                   <tr><td>Marked for Review (Unanswered)</td><td><strong>{counts.marked_for_review}</strong></td></tr>
-                  <tr><td>Not Answered</td><td><strong>{counts.not_answered}</strong></td></tr>
-                  <tr><td>Not Visited</td><td><strong>{counts.not_visited}</strong></td></tr>
+                  <tr><td>Unanswered (Not Answered + Not Visited)</td><td><strong>{counts.not_answered + counts.not_visited}</strong></td></tr>
                 </tbody>
               </table>
             </div>
