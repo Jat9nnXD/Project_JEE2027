@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Profile } from '../types/database';
@@ -104,39 +104,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchProfile]);
 
-  const signInWithEmail = async (email: string, password: string) => {
+  const signInWithEmail = useCallback(async (email: string, password: string) => {
     if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error ? error.message : null };
-  };
+  }, []);
 
-  const signUpWithEmail = async (
-    email: string,
-    password: string,
-    fullName: string,
-    targetYear?: number
-  ) => {
-    if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: {
-          full_name: fullName,
-          target_year: targetYear ?? null,
+  const signUpWithEmail = useCallback(
+    async (
+      email: string,
+      password: string,
+      fullName: string,
+      targetYear?: number
+    ) => {
+      if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/dashboard`,
+          data: {
+            full_name: fullName,
+            target_year: targetYear ?? null,
+          },
         },
-      },
-    });
-    if (error) return { error: error.message };
-    // Never assign role here; DB trigger always assigns 'student'
-    return {
-      error: null,
-      needsVerification: !data.session,
-    };
-  };
+      });
+      if (error) return { error: error.message };
+      // Never assign role here; DB trigger always assigns 'student'
+      return {
+        error: null,
+        needsVerification: !data.session,
+      };
+    },
+    []
+  );
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = useCallback(async () => {
     if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
     if (!googleEnabled) {
       return {
@@ -151,53 +154,69 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
     });
     return { error: error ? error.message : null };
-  };
+  }, [googleEnabled]);
 
-  const sendPasswordReset = async (email: string) => {
+  const sendPasswordReset = useCallback(async (email: string) => {
     if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     return { error: error ? error.message : null };
-  };
+  }, []);
 
-  const updatePassword = async (newPassword: string) => {
+  const updatePassword = useCallback(async (newPassword: string) => {
     if (!supabase) return { error: 'Supabase is not configured. Check .env settings.' };
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     return { error: error ? error.message : null };
-  };
+  }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
     setProfile(null);
     setUser(null);
     setSession(null);
-  };
+  }, []);
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     if (user) await fetchProfile(user.id);
-  };
+  }, [user, fetchProfile]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      session,
+      profile,
+      loading,
+      isConfigured: isSupabaseConfigured,
+      isAdmin: profile?.role === 'admin',
+      googleEnabled,
+      signInWithEmail,
+      signUpWithEmail,
+      signInWithGoogle,
+      sendPasswordReset,
+      updatePassword,
+      signOut,
+      refreshProfile,
+    }),
+    [
+      user,
+      session,
+      profile,
+      loading,
+      googleEnabled,
+      signInWithEmail,
+      signUpWithEmail,
+      signInWithGoogle,
+      sendPasswordReset,
+      updatePassword,
+      signOut,
+      refreshProfile,
+    ]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        session,
-        profile,
-        loading,
-        isConfigured: isSupabaseConfigured,
-        isAdmin: profile?.role === 'admin',
-        googleEnabled,
-        signInWithEmail,
-        signUpWithEmail,
-        signInWithGoogle,
-        sendPasswordReset,
-        updatePassword,
-        signOut,
-        refreshProfile,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

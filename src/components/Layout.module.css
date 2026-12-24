@@ -78,7 +78,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  transition: width 180ms ease, padding 180ms ease;
+  overscroll-behavior: contain;
+  contain: layout style;
 }
 
 .sidebarCollapsed {
@@ -255,9 +256,11 @@
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   z-index: 60;
   overflow: hidden;
+  transform-origin: top right;
+  animation: dropdownIn var(--dur-fast) var(--ease-snappy) both;
 }
 
 .notifMenu {
@@ -283,7 +286,7 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 
 .dropdownItem:hover {
@@ -316,14 +319,15 @@
     bottom: 0;
     z-index: 50;
     width: 256px;
-    transform: translateX(-100%);
-    transition: transform 180ms ease;
-    box-shadow: var(--shadow-md);
+    transform: translate3d(-100%, 0, 0);
+    transition: transform var(--dur-normal) var(--ease-snappy);
+    will-change: transform;
+    box-shadow: var(--shadow-lg);
     overflow-y: auto;
   }
 
   .sidebarOpen {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .drawerBackdrop {
@@ -334,6 +338,7 @@
     bottom: 0;
     background-color: rgba(15, 23, 42, 0.45);
     z-index: 45;
+    animation: fadeIn var(--dur-fast) var(--ease-standard) both;
   }
 
   .mainContent {

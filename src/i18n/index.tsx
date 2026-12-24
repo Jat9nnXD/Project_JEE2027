@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { en, type TranslationDict } from '../locales/en/common';
 import { hi } from '../locales/hi/common';
 
@@ -20,15 +20,16 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return saved === 'hi' ? 'hi' : 'en';
   });
 
-  const setLocale = (next: Locale) => {
+  const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
     localStorage.setItem(STORAGE_KEY, next);
-  };
+  }, []);
 
   const t = locale === 'hi' ? hi : en;
+  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
 
   return (
-    <I18nContext.Provider value={{ locale, setLocale, t }}>
+    <I18nContext.Provider value={value}>
       {children}
     </I18nContext.Provider>
   );

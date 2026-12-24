@@ -204,9 +204,12 @@ export const StudyPlannerPage: React.FC = () => {
           <div
             style={{
               height: '100%',
-              width: `${progressPct}%`,
+              width: '100%',
               backgroundColor: 'var(--accent-primary)',
-              transition: 'width 200ms ease',
+              transformOrigin: 'left center',
+              transform: `scaleX(${Math.max(0, Math.min(1, progressPct / 100))}) translateZ(0)`,
+              transition: 'transform var(--dur-normal) var(--ease-snappy)',
+              willChange: 'transform',
             }}
           />
         </div>

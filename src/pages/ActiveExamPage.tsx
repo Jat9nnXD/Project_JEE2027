@@ -27,6 +27,105 @@ function formatCountdown(seconds: number): string {
   return [hrs, mins, secs].map((v) => String(v).padStart(2, '0')).join(':');
 }
 
+interface ExamTimerProps {
+  expiresAt: string;
+  totalDurationSec: number;
+  onWarning: (msg: string) => void;
+  onExpire: () => void;
+}
+
+const ExamTimer: React.FC<ExamTimerProps> = React.memo(({
+  expiresAt,
+  totalDurationSec,
+  onWarning,
+  onExpire,
+}) => {
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000))
+  );
+  const warnedRef = useRef<Set<number>>(new Set());
+  const expiredRef = useRef(false);
+  const onWarningRef = useRef(onWarning);
+  const onExpireRef = useRef(onExpire);
+
+  useEffect(() => {
+    onWarningRef.current = onWarning;
+    onExpireRef.current = onExpire;
+  }, [onWarning, onExpire]);
+
+  useEffect(() => {
+    const expiresMs = new Date(expiresAt).getTime();
+    const tick = () => {
+      const rem = Math.max(0, Math.floor((expiresMs - Date.now()) / 1000));
+      setSecondsLeft(rem);
+
+      const thresholds = [
+        { mins: 30, secs: 1800 },
+        { mins: 15, secs: 900 },
+        { mins: 5, secs: 300 },
+      ];
+      for (const th of thresholds) {
+        if (
+          totalDurationSec > th.secs &&
+          rem <= th.secs &&
+          rem > 0 &&
+          !warnedRef.current.has(th.mins)
+        ) {
+          warnedRef.current.add(th.mins);
+          onWarningRef.current(`${th.mins} minutes remaining in your examination.`);
+        }
+      }
+
+      if (rem <= 0 && !expiredRef.current) {
+        expiredRef.current = true;
+        onExpireRef.current();
+      }
+    };
+
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [expiresAt, totalDurationSec]);
+
+  return (
+    <div
+      className={`${styles.timerBox} ${secondsLeft <= 300 ? styles.timerWarning : ''}`}
+      aria-live="polite"
+    >
+      <Clock size={16} />
+      <span>{formatCountdown(secondsLeft)}</span>
+    </div>
+  );
+});
+ExamTimer.displayName = 'ExamTimer';
+
+interface PaletteButtonProps {
+  index: number;
+  order: number;
+  status: PaletteStatus;
+  isActive: boolean;
+  onSelect: (idx: number) => void;
+}
+
+const PaletteButton: React.FC<PaletteButtonProps> = React.memo(({
+  index,
+  order,
+  status,
+  isActive,
+  onSelect,
+}) => (
+  <button
+    type="button"
+    onClick={() => onSelect(index)}
+    className={`${styles.paletteBtn} ${styles[`status_${status}`]} ${
+      isActive ? styles.paletteBtnActive : ''
+    }`}
+    aria-label={`Question ${order}: ${status.replace(/_/g, ' ')}`}
+  >
+    {order}
+  </button>
+));
+PaletteButton.displayName = 'PaletteButton';
+
 export const ActiveExamPage: React.FC = () => {
   const { attemptId } = useParams<{ attemptId: string }>();
   const navigate = useNavigate();
@@ -39,11 +138,11 @@ export const ActiveExamPage: React.FC = () => {
   const [questions, setQuestions] = useState<TestQuestion[]>([]);
   const [responses, setResponses] = useState<Record<string, LocalResponseState>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [syncState, setSyncState] = useState<SyncState>('synced');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [modalSecondsLeft, setModalSecondsLeft] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [timeWarning, setTimeWarning] = useState<string | null>(null);
   const [fullscreenLost, setFullscreenLost] = useState(false);
@@ -52,7 +151,8 @@ export const ActiveExamPage: React.FC = () => {
   const pendingBufferKey = `jee_cbt_pending_${attemptId}`;
   const debounceTimerRef = useRef<number | null>(null);
   const autoSubmittedRef = useRef(false);
-  const warnedThresholdsRef = useRef<Set<number>>(new Set());
+  const timeSpentRef = useRef<Record<string, number>>({});
+  const currentQuestionIdRef = useRef<string | null>(null);
 
   // Load attempt, test, questions, and existing server + local responses
   useEffect(() => {
@@ -84,12 +184,6 @@ export const ActiveExamPage: React.FC = () => {
 
       setAttempt(att);
       setTest(att.test);
-
-      const remaining = Math.max(
-        0,
-        Math.floor((new Date(att.expires_at).getTime() - Date.now()) / 1000)
-      );
-      setSecondsLeft(remaining);
 
       const [{ data: tqData }, { data: respData }] = await Promise.all([
         client
@@ -142,6 +236,13 @@ export const ActiveExamPage: React.FC = () => {
         // Ignore malformed local storage
       }
 
+      // Seed ref-based per-question timer so ticks never re-render the page
+      const seededTimes: Record<string, number> = {};
+      for (const [qId, val] of Object.entries(map)) {
+        seededTimes[qId] = val.time_spent_seconds ?? 0;
+      }
+      timeSpentRef.current = seededTimes;
+
       // Mark first question as not_answered if still not_visited
       if (qList.length > 0 && map[qList[0].question_id]?.palette_status === 'not_visited') {
         map[qList[0].question_id] = {
@@ -162,10 +263,13 @@ export const ActiveExamPage: React.FC = () => {
     async (questionId: string, state: LocalResponseState) => {
       if (!supabase || !attemptId) return;
 
+      const latestTimeSpent = timeSpentRef.current[questionId] ?? state.time_spent_seconds;
+      const syncedState: LocalResponseState = { ...state, time_spent_seconds: latestTimeSpent };
+
       if (!navigator.onLine) {
         setSyncState('offline');
         const existing = JSON.parse(localStorage.getItem(pendingBufferKey) || '{}');
-        existing[questionId] = state;
+        existing[questionId] = syncedState;
         localStorage.setItem(pendingBufferKey, JSON.stringify(existing));
         return;
       }
@@ -174,17 +278,17 @@ export const ActiveExamPage: React.FC = () => {
       const { error } = await supabase.rpc('upsert_attempt_response', {
         p_attempt_id: attemptId,
         p_question_id: questionId,
-        p_selected_options: state.selected_options,
-        p_numerical_response: state.numerical_response || null,
-        p_palette_status: state.palette_status,
-        p_time_spent_seconds: state.time_spent_seconds,
-        p_client_updated_at: state.client_updated_at,
+        p_selected_options: syncedState.selected_options,
+        p_numerical_response: syncedState.numerical_response || null,
+        p_palette_status: syncedState.palette_status,
+        p_time_spent_seconds: syncedState.time_spent_seconds,
+        p_client_updated_at: syncedState.client_updated_at,
       });
 
       if (error) {
         setSyncState('error');
         const existing = JSON.parse(localStorage.getItem(pendingBufferKey) || '{}');
-        existing[questionId] = state;
+        existing[questionId] = syncedState;
         localStorage.setItem(pendingBufferKey, JSON.stringify(existing));
       } else {
         setSyncState('synced');
@@ -268,59 +372,38 @@ export const ActiveExamPage: React.FC = () => {
     [attemptId, navigate, pendingBufferKey, showToast, submitting, syncQuestionToServer]
   );
 
-  // Server-synchronized countdown & per-question time tracking
+  // Keep ref pointing to active question ID without restarting timers
+  useEffect(() => {
+    currentQuestionIdRef.current = questions[currentIndex]?.question_id ?? null;
+  }, [questions, currentIndex]);
+
+  // Ref-only per-question time tracking: zero React re-renders per second
   useEffect(() => {
     if (loading || !attempt) return;
-    const totalDurationSec = (test?.duration_minutes ?? 180) * 60;
     const timer = window.setInterval(() => {
-      const rem = Math.max(
-        0,
-        Math.floor((new Date(attempt.expires_at).getTime() - Date.now()) / 1000)
-      );
-      setSecondsLeft(rem);
-
-      const thresholds: Array<{ mins: number; secs: number }> = [
-        { mins: 30, secs: 1800 },
-        { mins: 15, secs: 900 },
-        { mins: 5, secs: 300 },
-      ];
-      for (const th of thresholds) {
-        if (
-          totalDurationSec > th.secs &&
-          rem <= th.secs &&
-          rem > 0 &&
-          !warnedThresholdsRef.current.has(th.mins)
-        ) {
-          warnedThresholdsRef.current.add(th.mins);
-          const msg = `${th.mins} minutes remaining in your examination.`;
-          setTimeWarning(msg);
-          showToast(msg, 'warning');
-        }
-      }
-
-      const currentQ = questions[currentIndex];
-      if (currentQ) {
-        setResponses((prev) => {
-          const cur = prev[currentQ.question_id];
-          if (!cur) return prev;
-          return {
-            ...prev,
-            [currentQ.question_id]: {
-              ...cur,
-              time_spent_seconds: cur.time_spent_seconds + 1,
-            },
-          };
-        });
-      }
-
-      if (rem <= 0 && !autoSubmittedRef.current) {
-        autoSubmittedRef.current = true;
-        handleFinalSubmit(true);
+      const qId = currentQuestionIdRef.current;
+      if (qId) {
+        timeSpentRef.current[qId] = (timeSpentRef.current[qId] ?? 0) + 1;
       }
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [attempt, currentIndex, handleFinalSubmit, loading, questions, showToast, test?.duration_minutes]);
+  }, [attempt, loading]);
+
+  const handleTimerWarning = useCallback(
+    (msg: string) => {
+      setTimeWarning(msg);
+      showToast(msg, 'warning');
+    },
+    [showToast]
+  );
+
+  const handleTimerExpire = useCallback(() => {
+    if (!autoSubmittedRef.current) {
+      autoSubmittedRef.current = true;
+      handleFinalSubmit(true);
+    }
+  }, [handleFinalSubmit]);
 
   // Fullscreen enforcement: detect exit/missing fullscreen and give 45s to re-enter
   useEffect(() => {
@@ -403,26 +486,29 @@ export const ActiveExamPage: React.FC = () => {
     return Array.from(seen.entries()).map(([name, firstIndex]) => ({ name, firstIndex }));
   }, [currentTQ, questions]);
 
-  const navigateToQuestion = (nextIdx: number) => {
-    if (nextIdx < 0 || nextIdx >= questions.length) return;
-    const targetQ = questions[nextIdx];
-    setCurrentIndex(nextIdx);
-    setPaletteOpen(false);
+  const navigateToQuestion = useCallback(
+    (nextIdx: number) => {
+      if (nextIdx < 0 || nextIdx >= questions.length) return;
+      const targetQ = questions[nextIdx];
+      setCurrentIndex(nextIdx);
+      setPaletteOpen(false);
 
-    setResponses((prev) => {
-      const existing = prev[targetQ.question_id];
-      if (existing && existing.palette_status === 'not_visited') {
-        const updated: LocalResponseState = {
-          ...existing,
-          palette_status: 'not_answered',
-          client_updated_at: new Date().toISOString(),
-        };
-        syncQuestionToServer(targetQ.question_id, updated);
-        return { ...prev, [targetQ.question_id]: updated };
-      }
-      return prev;
-    });
-  };
+      setResponses((prev) => {
+        const existing = prev[targetQ.question_id];
+        if (existing && existing.palette_status === 'not_visited') {
+          const updated: LocalResponseState = {
+            ...existing,
+            palette_status: 'not_answered',
+            client_updated_at: new Date().toISOString(),
+          };
+          syncQuestionToServer(targetQ.question_id, updated);
+          return { ...prev, [targetQ.question_id]: updated };
+        }
+        return prev;
+      });
+    },
+    [questions, syncQuestionToServer]
+  );
 
   const hasAnswer = (r: LocalResponseState | undefined, qType: string) => {
     if (!r) return false;
@@ -565,13 +651,14 @@ export const ActiveExamPage: React.FC = () => {
             </span>
           </span>
 
-          <div
-            className={`${styles.timerBox} ${secondsLeft <= 300 ? styles.timerWarning : ''}`}
-            aria-live="polite"
-          >
-            <Clock size={16} />
-            <span>{formatCountdown(secondsLeft)}</span>
-          </div>
+          {attempt && (
+            <ExamTimer
+              expiresAt={attempt.expires_at}
+              totalDurationSec={(test.duration_minutes ?? 180) * 60}
+              onWarning={handleTimerWarning}
+              onExpire={handleTimerExpire}
+            />
+          )}
 
           <button
             type="button"
@@ -586,7 +673,14 @@ export const ActiveExamPage: React.FC = () => {
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            onClick={() => setShowSubmitModal(true)}
+            onClick={() => {
+              if (attempt) {
+                setModalSecondsLeft(
+                  Math.max(0, Math.floor((new Date(attempt.expires_at).getTime() - Date.now()) / 1000))
+                );
+              }
+              setShowSubmitModal(true);
+            }}
           >
             <Send size={14} />
             <span>{t.exam.submitTest}</span>
@@ -794,17 +888,14 @@ export const ActiveExamPage: React.FC = () => {
             {questions.map((item, idx) => {
               const st = responses[item.question_id]?.palette_status ?? 'not_visited';
               return (
-                <button
+                <PaletteButton
                   key={item.id}
-                  type="button"
-                  onClick={() => navigateToQuestion(idx)}
-                  className={`${styles.paletteBtn} ${styles[`status_${st}`]} ${
-                    idx === currentIndex ? styles.paletteBtnActive : ''
-                  }`}
-                  aria-label={`Question ${item.question_order}: ${st.replace(/_/g, ' ')}`}
-                >
-                  {item.question_order}
-                </button>
+                  index={idx}
+                  order={item.question_order}
+                  status={st}
+                  isActive={idx === currentIndex}
+                  onSelect={navigateToQuestion}
+                />
               );
             })}
           </div>
@@ -821,7 +912,12 @@ export const ActiveExamPage: React.FC = () => {
             <div className="table-wrap" style={{ margin: '1rem 0' }}>
               <table className="data-table">
                 <tbody>
-                  <tr><td>Remaining Time</td><td><strong className="mono">{formatCountdown(secondsLeft)}</strong></td></tr>
+                  <tr>
+                    <td>Remaining Time</td>
+                    <td>
+                      <strong className="mono">{formatCountdown(modalSecondsLeft)}</strong>
+                    </td>
+                  </tr>
                   <tr><td>Total Questions</td><td><strong>{questions.length}</strong></td></tr>
                   <tr><td>Answered</td><td><strong>{counts.answered}</strong></td></tr>
                   <tr><td>Answered &amp; Marked for Review</td><td><strong>{counts.answered_and_marked}</strong></td></tr>

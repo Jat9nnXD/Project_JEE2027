@@ -103,6 +103,8 @@
   flex: 1;
   padding: 1.25rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .optionList {
@@ -124,9 +126,28 @@
   text-align: left;
   cursor: pointer;
   min-height: 48px;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-instant) var(--ease-snappy),
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+
+.optionBtn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-muted);
+}
+
+.optionBtn:active {
+  transform: scale(0.992) translateZ(0);
 }
 
 .optionBtnSelected {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft);
+}
+
+.optionBtnSelected:hover {
   border-color: var(--accent-primary);
   background-color: var(--accent-soft);
 }
@@ -152,6 +173,9 @@
   flex-direction: column;
   gap: 1rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  contain: layout style;
 }
 
 .paletteGrid {
@@ -170,6 +194,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
+  transition: transform var(--dur-instant) var(--ease-snappy), opacity var(--dur-fast) var(--ease-standard);
+}
+
+.paletteBtn:hover {
+  opacity: 0.9;
+}
+
+.paletteBtn:active {
+  transform: scale(0.92) translateZ(0);
 }
 
 .paletteBtnActive {
@@ -234,13 +268,14 @@
     width: 300px;
     max-width: 85vw;
     z-index: 60;
-    transform: translateX(100%);
-    transition: transform 0.2s ease;
-    box-shadow: var(--shadow-md);
+    transform: translate3d(100%, 0, 0);
+    transition: transform var(--dur-normal) var(--ease-snappy);
+    will-change: transform;
+    box-shadow: var(--shadow-lg);
   }
 
   .palettePanelOpen {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .paletteBackdrop {
@@ -249,5 +284,6 @@
     inset: 0;
     background-color: rgba(15, 23, 42, 0.5);
     z-index: 55;
+    animation: fadeIn var(--dur-fast) var(--ease-standard) both;
   }
 }
