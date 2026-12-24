@@ -252,7 +252,16 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   }}
                   aria-label="Account menu"
                 >
-                  <span className={styles.avatarCircle}>{initials}</span>
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt={displayName}
+                      className={styles.avatarCircle}
+                      style={{ objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <span className={styles.avatarCircle}>{initials}</span>
+                  )}
                   <span className={styles.profileName}>{displayName}</span>
                   <ChevronDown size={14} style={{ color: 'var(--text-muted)' }} />
                 </button>
@@ -416,7 +425,16 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
               {profile && (
                 <div className={styles.sidebarFooter}>
-                  <span className={styles.avatarCircle}>{initials}</span>
+                  {profile.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt={displayName}
+                      className={styles.avatarCircle}
+                      style={{ objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <span className={styles.avatarCircle}>{initials}</span>
+                  )}
                   <div className={styles.sidebarUserText} style={{ minWidth: 0 }}>
                     <div
                       style={{

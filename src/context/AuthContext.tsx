@@ -34,19 +34,84 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
   const [googleEnabled, setGoogleEnabled] = useState<boolean>(false);
 
-  const fetchProfile = useCallback(async (userId: string) => {
+  const fetchProfile = useCallback(async (userId: string, authUser?: User | null) => {
     if (!supabase) return;
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single();
+      .maybeSingle();
 
     if (!error && data) {
-      setProfile(data as Profile);
-    } else {
-      setProfile(null);
+      const existing = data as Profile;
+      const metaAvatar =
+        (authUser?.user_metadata?.avatar_url as string | undefined) ||
+        (authUser?.user_metadata?.picture as string | undefined) ||
+        null;
+
+      // Sync Google avatar once if user hasn't set one yet
+      if (!existing.avatar_url && metaAvatar) {
+        const { data: updated } = await supabase
+          .from('profiles')
+          .update({ avatar_url: metaAvatar })
+          .eq('id', userId)
+          .select('*')
+          .maybeSingle();
+        if (updated) {
+          setProfile(updated as Profile);
+          return;
+        }
+      }
+
+      setProfile(existing);
+      return;
     }
+
+    // Self-healing: if a user somehow has no profile row yet, create one safely
+    if (authUser) {
+      const fullName =
+        (authUser.user_metadata?.full_name as string | undefined) ||
+        (authUser.user_metadata?.name as string | undefined) ||
+        authUser.email?.split('@')[0] ||
+        'Student';
+      const avatarUrl =
+        (authUser.user_metadata?.avatar_url as string | undefined) ||
+        (authUser.user_metadata?.picture as string | undefined) ||
+        null;
+
+      const { data: inserted } = await supabase
+        .from('profiles')
+        .upsert(
+          {
+            id: authUser.id,
+            full_name: fullName,
+            email: authUser.email ?? '',
+            role: 'student',
+            target_exam: 'JEE Main 2027',
+            target_year: 2027,
+            avatar_url: avatarUrl,
+            account_status: 'active',
+          },
+          { onConflict: 'id', ignoreDuplicates: true }
+        )
+        .select('*')
+        .maybeSingle();
+
+      if (inserted) {
+        setProfile(inserted as Profile);
+        return;
+      }
+
+      const { data: refetched } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+      setProfile((refetched as Profile) ?? null);
+      return;
+    }
+
+    setProfile(null);
   }, []);
 
   useEffect(() => {
@@ -179,7 +244,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    if (user) await fetchProfile(user.id);
+    if (user) await fetchProfile(user.id, user);
   }, [user, fetchProfile]);
 
   const value = useMemo<AuthContextValue>(

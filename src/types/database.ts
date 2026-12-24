@@ -29,14 +29,30 @@ export type PaletteStatus =
   | 'marked_for_review'
   | 'answered_and_marked';
 
+export type AccountStatus = 'active' | 'inactive' | 'suspended';
+
+export interface StudentPrepPreferences {
+  daily_study_hours?: number;
+  preferred_shift?: 'morning' | 'afternoon' | 'evening' | 'night';
+  exam_session_target?: 'jan_2027' | 'apr_2027' | 'both';
+  focus_subject?: 'Physics' | 'Chemistry' | 'Mathematics' | 'Balanced';
+  study_mode?: 'self_study' | 'coaching' | 'hybrid';
+}
+
 export interface Profile {
   id: string;
+  student_id?: string | null;
   full_name: string;
   email: string;
   role: UserRole;
+  target_exam?: string;
   target_year: number | null;
+  target_percentile?: number | null;
   preferred_language: 'en' | 'hi';
   avatar_url: string | null;
+  prep_preferences?: StudentPrepPreferences | null;
+  account_status?: AccountStatus;
+  profile_completed?: boolean;
   created_at: string;
   updated_at: string;
 }

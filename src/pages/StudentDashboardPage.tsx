@@ -96,28 +96,81 @@ export const StudentDashboardPage: React.FC = () => {
 
   const chronological = [...results].reverse().slice(-10);
 
+  const displayName =
+    profile?.full_name ||
+    (user?.user_metadata?.full_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    user?.email?.split('@')[0] ||
+    'Aspirant';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'S';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {/* Welcome */}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-        <div>
-          <h1 style={{ marginBottom: '0.25rem' }}>
-            Welcome back,{' '}
-            {profile?.full_name ||
-              (user?.user_metadata?.full_name as string | undefined) ||
-              (user?.user_metadata?.name as string | undefined) ||
-              user?.email?.split('@')[0] ||
-              'Aspirant'}
-          </h1>
-          <p style={{ margin: 0, fontSize: '0.92rem' }}>
-            {profile?.target_year ? `Target: JEE Main ${profile.target_year} • ` : ''}
-            Track your real examination attempts and subject accuracy.
-          </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+          <Link to="/profile" aria-label="View my profile" style={{ flexShrink: 0, textDecoration: 'none' }}>
+            {profile?.avatar_url ? (
+              <img
+                src={profile.avatar_url}
+                alt={displayName}
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  border: '2px solid var(--accent-primary)',
+                  display: 'block',
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--accent-primary)',
+                  color: '#ffffff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '1.15rem',
+                  fontWeight: 700,
+                }}
+              >
+                {initials}
+              </div>
+            )}
+          </Link>
+          <div>
+            <h1 style={{ marginBottom: '0.2rem' }}>
+              Welcome back, {displayName}
+            </h1>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+              <span>{profile?.target_exam || `JEE Main ${profile?.target_year ?? 2027}`}</span>
+              {profile?.target_percentile !== null && profile?.target_percentile !== undefined && (
+                <span className="badge badge-success">Target: {profile.target_percentile}%ile</span>
+              )}
+              {profile?.student_id && (
+                <span className="badge badge-neutral mono">{profile.student_id}</span>
+              )}
+            </div>
+          </div>
         </div>
-        <Link to="/tests" className="btn btn-primary">
-          <span>Start a Mock Test</span>
-          <ArrowRight size={16} />
-        </Link>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <Link to="/profile" className="btn btn-secondary">
+            My Profile
+          </Link>
+          <Link to="/tests" className="btn btn-primary">
+            <span>Start a Mock Test</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
       </div>
 
       {/* Stats Grid */}
