@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import type { QuestionDifficulty, Result } from '../types/database';
+import { ExamReadinessPanel } from '../components/ExamReadinessPanel';
+import { calculateExamReadiness, type ChapterMetaInput, type QuestionMetaInput } from '../lib/readiness';
+import type { PracticeResponse, PracticeSession, QuestionDifficulty, Result } from '../types/database';
 
 interface QuestionMeta {
   id: string;
+  chapter_id: string | null;
   topic: string;
   difficulty: QuestionDifficulty | null;
   subject?: { name: string } | null;
@@ -14,7 +17,11 @@ interface QuestionMeta {
 export const PerformanceAnalysisPage: React.FC = () => {
   const { user } = useAuth();
   const [results, setResults] = useState<Result[]>([]);
+  const [practiceSessions, setPracticeSessions] = useState<PracticeSession[]>([]);
+  const [practiceResponses, setPracticeResponses] = useState<PracticeResponse[]>([]);
+  const [chaptersMeta, setChaptersMeta] = useState<ChapterMetaInput[]>([]);
   const [metaMap, setMetaMap] = useState<Record<string, QuestionMeta>>({});
+  const [bookmarkedCount, setBookmarkedCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,31 +33,67 @@ export const PerformanceAnalysisPage: React.FC = () => {
 
     const load = async () => {
       setLoading(true);
-      const { data } = await client
-        .from('results')
-        .select('*, test:tests(title, category)')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: true });
-
-      const rows = (data as Result[]) ?? [];
-      setResults(rows);
-
-      const qIds = Array.from(
-        new Set(rows.flatMap((r) => (r.question_results ?? []).map((qr) => qr.question_id)))
-      );
-
-      if (qIds.length > 0) {
-        const { data: qData } = await client
+      const [
+        { data: resData },
+        { data: psData },
+        { data: prData },
+        { data: chapData },
+        { data: qAllData },
+        { data: bmData },
+      ] = await Promise.all([
+        client
+          .from('results')
+          .select('*, test:tests(title, category)')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: true }),
+        client
+          .from('practice_sessions')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('completed_at', { ascending: false }),
+        client
+          .from('practice_responses')
+          .select('*')
+          .eq('user_id', user.id),
+        client
+          .from('chapters')
+          .select('id, name, subject:subjects(name)')
+          .order('display_order'),
+        client
           .from('questions')
-          .select('id, topic, difficulty, subject:subjects(name), chapter:chapters(name)')
-          .in('id', qIds);
+          .select('id, chapter_id, topic, difficulty, subject:subjects(name), chapter:chapters(name)')
+          .eq('is_archived', false),
+        client
+          .from('bookmarks')
+          .select('question_id')
+          .eq('user_id', user.id),
+      ]);
 
-        const map: Record<string, QuestionMeta> = {};
-        for (const q of (qData as unknown as QuestionMeta[]) ?? []) {
-          map[q.id] = q;
+      setResults((resData as Result[]) ?? []);
+      setPracticeSessions((psData as PracticeSession[]) ?? []);
+      setPracticeResponses((prData as PracticeResponse[]) ?? []);
+      setBookmarkedCount((bmData ?? []).length);
+
+      const qRows = (qAllData as unknown as QuestionMeta[]) ?? [];
+      const map: Record<string, QuestionMeta> = {};
+      const qCountByChapter: Record<string, number> = {};
+      for (const q of qRows) {
+        map[q.id] = q;
+        if (q.chapter_id) {
+          qCountByChapter[q.chapter_id] = (qCountByChapter[q.chapter_id] ?? 0) + 1;
         }
-        setMetaMap(map);
       }
+      setMetaMap(map);
+
+      const chapList: ChapterMetaInput[] = (
+        (chapData as unknown as Array<{ id: string; name: string; subject?: { name: string } | null }>) ?? []
+      ).map((c) => ({
+        id: c.id,
+        name: c.name,
+        subjectName: c.subject?.name || 'General',
+        totalQuestions: qCountByChapter[c.id] ?? 0,
+      }));
+      setChaptersMeta(chapList);
       setLoading(false);
     };
 
@@ -132,6 +175,27 @@ export const PerformanceAnalysisPage: React.FC = () => {
     };
   }, [metaMap, results]);
 
+  const readinessReport = useMemo(() => {
+    const qMetaInput: Record<string, QuestionMetaInput> = {};
+    for (const [id, q] of Object.entries(metaMap)) {
+      qMetaInput[id] = {
+        id,
+        subjectName: q.subject?.name || 'General',
+        chapterId: q.chapter_id,
+        chapterName: q.chapter?.name || 'General',
+        difficulty: q.difficulty,
+      };
+    }
+    return calculateExamReadiness({
+      results,
+      practiceSessions,
+      practiceResponses,
+      chapters: chaptersMeta,
+      questionMeta: qMetaInput,
+      bookmarkedIncorrectCount: bookmarkedCount,
+    });
+  }, [bookmarkedCount, chaptersMeta, metaMap, practiceResponses, practiceSessions, results]);
+
   if (loading) {
     return (
       <div className="card">
@@ -147,15 +211,17 @@ export const PerformanceAnalysisPage: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div>
-        <h1>Detailed Performance Analysis</h1>
+        <h1>Performance Analytics &amp; Exam Readiness</h1>
         <p style={{ margin: 0, fontSize: '0.92rem' }}>
-          Historical analytics across difficulty levels, chapters, and topics computed from your submitted attempts.
+          Transparent Exam Readiness Score combined with mock-test and chapter-wise practice analytics.
         </p>
       </div>
 
+      <ExamReadinessPanel report={readinessReport} />
+
       {results.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center', padding: '2.5rem' }}>
-          <p style={{ margin: 0 }}>Complete at least one test to view detailed tag-based analytics.</p>
+        <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+          <p style={{ margin: 0 }}>Complete at least one mock test to view detailed mock-test tag analytics below.</p>
         </div>
       ) : (
         <>

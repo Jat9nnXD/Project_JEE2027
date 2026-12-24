@@ -267,3 +267,70 @@ export interface Bookmark {
   created_at: string;
   question?: Question;
 }
+
+export type PracticeMode = 'learn' | 'test' | 'weak' | 'pyq';
+
+export interface PracticeSession {
+  id: string;
+  user_id: string;
+  subject_id: string | null;
+  chapter_id: string | null;
+  total_questions: number;
+  attempted_count: number;
+  correct_count: number;
+  incorrect_count: number;
+  unattempted_count: number;
+  total_score: number;
+  max_marks: number;
+  accuracy_percent: number;
+  duration_seconds: number;
+  difficulty_filter: string;
+  practice_mode: PracticeMode;
+  filters_snapshot: Record<string, unknown>;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export interface PracticeResponse {
+  id: string;
+  practice_session_id: string;
+  user_id: string;
+  question_id: string;
+  selected_options: string[];
+  numerical_response: string | null;
+  evaluation_status: 'correct' | 'incorrect' | 'unattempted' | 'dropped';
+  marks_awarded: number;
+  time_spent_seconds: number;
+  created_at: string;
+}
+
+export interface PracticeSessionReviewItem {
+  question_id: string;
+  status: 'correct' | 'incorrect' | 'unattempted' | 'dropped';
+  marks_awarded: number;
+  correct_option_labels: string[];
+  numerical_answer: number | null;
+  explanation_en: string;
+  is_dropped: boolean;
+  source_reference: string;
+  difficulty: QuestionDifficulty | null;
+  topic: string;
+  selected_options: string[];
+  numerical_response: string | null;
+  time_spent_seconds: number;
+}
+
+export interface PracticeSessionResult {
+  session_id: string;
+  total_questions: number;
+  attempted_count: number;
+  correct_count: number;
+  incorrect_count: number;
+  unattempted_count: number;
+  total_score: number;
+  max_marks: number;
+  accuracy_percent: number;
+  duration_seconds: number;
+  reviews: PracticeSessionReviewItem[];
+}
+
