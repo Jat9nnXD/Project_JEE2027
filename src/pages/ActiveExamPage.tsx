@@ -27,6 +27,20 @@ function formatCountdown(seconds: number): string {
   return [hrs, mins, secs].map((v) => String(v).padStart(2, '0')).join(':');
 }
 
+async function exitFullscreenSafely(): Promise<void> {
+  try {
+    if (
+      typeof document !== 'undefined' &&
+      document.fullscreenElement &&
+      typeof document.exitFullscreen === 'function'
+    ) {
+      await document.exitFullscreen();
+    }
+  } catch {
+    // Ignore browser rejection if fullscreen was already exited
+  }
+}
+
 interface ExamTimerProps {
   expiresAt: string;
   totalDurationSec: number;
@@ -423,8 +437,17 @@ export const ActiveExamPage: React.FC = () => {
 
     checkFullscreen();
     document.addEventListener('fullscreenchange', checkFullscreen);
-    return () => document.removeEventListener('fullscreenchange', checkFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', checkFullscreen);
+    };
   }, [attempt, loading]);
+
+  // Always exit fullscreen whenever leaving the active examination screen
+  useEffect(() => {
+    return () => {
+      void exitFullscreenSafely();
+    };
+  }, []);
 
   // 45-second grace countdown when fullscreen is exited
   useEffect(() => {

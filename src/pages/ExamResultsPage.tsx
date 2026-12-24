@@ -32,6 +32,15 @@ export const ExamResultsPage: React.FC = () => {
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
 
   useEffect(() => {
+    // Ensure fullscreen from the CBT exam is always exited on results view
+    if (
+      typeof document !== 'undefined' &&
+      document.fullscreenElement &&
+      typeof document.exitFullscreen === 'function'
+    ) {
+      document.exitFullscreen().catch(() => {});
+    }
+
     const client = supabase;
     if (!client || !attemptId) {
       setLoading(false);
