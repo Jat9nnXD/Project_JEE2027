@@ -434,7 +434,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <Link to="/login" className="btn btn-ghost btn-sm">
                 {t.nav.login}
               </Link>
-              <Link to="/register" className="btn btn-primary btn-sm">
+              <Link to="/register" className="btn btn-outline btn-sm">
                 {t.nav.register}
               </Link>
             </>

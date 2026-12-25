@@ -172,38 +172,50 @@ export const LandingPage: React.FC = () => {
         <div className="card" style={{ backgroundColor: 'var(--bg-surface)' }}>
           <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Four Focused Practice Modes</h2>
           <div className="grid-4">
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+            <Link to="/tests" className={`card card-interactive ${styles.modeCard}`}>
+              <strong className={styles.modeCardTitle}>
                 <Clock size={15} color="var(--accent-primary)" /> Full-Length Mocks
               </strong>
-              <p style={{ fontSize: '0.85rem', margin: 0 }}>
+              <p className={styles.modeCardDesc}>
                 180-minute timed simulations with Physics, Chemistry, and Mathematics sections.
               </p>
-            </div>
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+              <span className={styles.modeCardAction}>
+                Start mode <ArrowRight size={14} />
+              </span>
+            </Link>
+            <Link to="/pyqs" className={`card card-interactive ${styles.modeCard}`}>
+              <strong className={styles.modeCardTitle}>
                 <BookOpen size={15} color="var(--accent-primary)" /> Shift-wise PYQs
               </strong>
-              <p style={{ fontSize: '0.85rem', margin: 0 }}>
+              <p className={styles.modeCardDesc}>
                 Filter by exam year, session, and shift with verification status badges.
               </p>
-            </div>
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+              <span className={styles.modeCardAction}>
+                Start mode <ArrowRight size={14} />
+              </span>
+            </Link>
+            <Link to="/practice/subject" className={`card card-interactive ${styles.modeCard}`}>
+              <strong className={styles.modeCardTitle}>
                 <Layers size={15} color="var(--accent-primary)" /> Subject &amp; Chapter Drills
               </strong>
-              <p style={{ fontSize: '0.85rem', margin: 0 }}>
+              <p className={styles.modeCardDesc}>
                 Practice one question at a time with immediate server-checked explanations.
               </p>
-            </div>
-            <div>
-              <strong style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.25rem' }}>
+              <span className={styles.modeCardAction}>
+                Start mode <ArrowRight size={14} />
+              </span>
+            </Link>
+            <Link to="/bookmarks" className={`card card-interactive ${styles.modeCard}`}>
+              <strong className={styles.modeCardTitle}>
                 <Bookmark size={15} color="var(--accent-primary)" /> Bookmarked Revision
               </strong>
-              <p style={{ fontSize: '0.85rem', margin: 0 }}>
+              <p className={styles.modeCardDesc}>
                 Save tricky problems during practice and re-attempt them in a dedicated queue.
               </p>
-            </div>
+              <span className={styles.modeCardAction}>
+                Start mode <ArrowRight size={14} />
+              </span>
+            </Link>
           </div>
         </div>
       </section>
@@ -235,14 +247,19 @@ export const LandingPage: React.FC = () => {
               <CheckCircle2 size={19} color="var(--status-success)" />
               <span>PYQ Verification &amp; Transparency</span>
             </h3>
-            <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>
-              Every previous-year question records its exam year, session, shift, and source
-              reference. Questions are clearly tagged as Officially Verified, Independently
-              Reviewed, Pending Verification, Disputed, or Dropped.
-            </p>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: 0 }}>
-              {t.brand.disclaimer}
-            </p>
+            <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-secondary)', margin: '0.5rem 0 0 0', fontSize: '0.9rem' }}>
+              <li style={{ marginBottom: '0.4rem' }}>
+                Every previous-year question records its exam year, session, shift, and source
+                reference.
+              </li>
+              <li style={{ marginBottom: '0.4rem' }}>
+                Questions are clearly tagged as Officially Verified, Independently Reviewed,
+                Pending Verification, Disputed, or Dropped.
+              </li>
+              <li style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                {t.brand.disclaimer}
+              </li>
+            </ul>
           </div>
         </div>
       </section>
