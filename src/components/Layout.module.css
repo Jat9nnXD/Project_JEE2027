@@ -50,7 +50,7 @@
   height: 30px;
   border-radius: var(--radius-sm);
   background-color: var(--accent-primary);
-  color: #ffffff;
+  color: var(--accent-on);
   font-size: 0.85rem;
   font-weight: 700;
   flex-shrink: 0;
@@ -392,7 +392,7 @@
     top: 58px;
     inset-inline: 0;
     bottom: 0;
-    background-color: rgba(15, 23, 42, 0.45);
+    background-color: rgba(20, 20, 19, 0.45);
     z-index: 45;
     animation: fadeIn var(--dur-fast) var(--ease-standard) both;
   }

@@ -1,44 +1,45 @@
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --bg-page: #F8FAFC;
-  --bg-surface: #F1F5F9;
+  --bg-page: #FAF9F7;
+  --bg-surface: #F3F2EE;
   --bg-surface-elevated: #FFFFFF;
-  --bg-muted: #EEF2F7;
-  --border-subtle: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --bg-muted: #EAE8E2;
+  --border-subtle: #E5E3DD;
+  --border-strong: #CECBC2;
 
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-primary: #1A1918;
+  --text-secondary: #57534E;
+  --text-muted: #78716C;
 
-  --accent-primary: #2563EB;
-  --accent-primary-hover: #1D4ED8;
-  --accent-soft: #EFF6FF;
-  --accent-text: #1D4ED8;
+  --accent-primary: #1F1E1C;
+  --accent-primary-hover: #353330;
+  --accent-on: #FFFFFF;
+  --accent-soft: #F0EFEA;
+  --accent-text: #1A1918;
 
-  --status-success: #16A34A;
-  --status-success-bg: #F0FDF4;
-  --status-danger: #DC2626;
-  --status-danger-bg: #FEF2F2;
-  --status-warning: #F59E0B;
-  --status-warning-bg: #FFFBEB;
-  --status-info: #0284C7;
-  --status-info-bg: #F0F9FF;
+  --status-success: #15803D;
+  --status-success-bg: #F0F7F2;
+  --status-danger: #B91C1C;
+  --status-danger-bg: #FAF0F0;
+  --status-warning: #B45309;
+  --status-warning-bg: #FBF5EB;
+  --status-info: #44403C;
+  --status-info-bg: #F3F2EE;
 
   /* NTA CBT Palette Colors */
-  --cbt-not-visited-bg: #E2E8F0;
-  --cbt-not-visited-text: #1E293B;
-  --cbt-not-answered-bg: #DC2626;
+  --cbt-not-visited-bg: #E5E3DD;
+  --cbt-not-visited-text: #292524;
+  --cbt-not-answered-bg: #C2410C;
   --cbt-not-answered-text: #FFFFFF;
-  --cbt-answered-bg: #16A34A;
+  --cbt-answered-bg: #15803D;
   --cbt-answered-text: #FFFFFF;
-  --cbt-marked-bg: #7C3AED;
+  --cbt-marked-bg: #6D28D9;
   --cbt-marked-text: #FFFFFF;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+  --shadow-sm: 0 1px 2px rgba(26, 25, 24, 0.05);
+  --shadow-md: 0 4px 14px rgba(26, 25, 24, 0.07);
+  --shadow-lg: 0 12px 28px rgba(26, 25, 24, 0.11);
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -55,42 +56,43 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-page: #0B1220;
-  --bg-surface: #111C2E;
-  --bg-surface-elevated: #17243A;
-  --bg-muted: #1E2D45;
-  --border-subtle: #26364D;
-  --border-strong: #354965;
+  --bg-page: #111110;
+  --bg-surface: #181817;
+  --bg-surface-elevated: #20201E;
+  --bg-muted: #292926;
+  --border-subtle: #2C2C28;
+  --border-strong: #3F3E39;
 
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
+  --text-primary: #F4F3EF;
+  --text-secondary: #B8B5AD;
+  --text-muted: #8C887F;
 
-  --accent-primary: #3B82F6;
-  --accent-primary-hover: #60A5FA;
-  --accent-soft: rgba(59, 130, 246, 0.16);
-  --accent-text: #93C5FD;
+  --accent-primary: #EFECE6;
+  --accent-primary-hover: #FFFFFF;
+  --accent-on: #141413;
+  --accent-soft: rgba(239, 236, 230, 0.1);
+  --accent-text: #F4F3EF;
 
-  --status-success: #22C55E;
-  --status-success-bg: #052E16;
+  --status-success: #4ADE80;
+  --status-success-bg: rgba(74, 222, 128, 0.12);
   --status-danger: #F87171;
-  --status-danger-bg: #450A0A;
+  --status-danger-bg: rgba(248, 113, 113, 0.12);
   --status-warning: #FBBF24;
-  --status-warning-bg: #451A03;
-  --status-info: #38BDF8;
-  --status-info-bg: #082F49;
+  --status-warning-bg: rgba(251, 191, 36, 0.12);
+  --status-info: #D6D3D1;
+  --status-info-bg: rgba(214, 211, 209, 0.1);
 
   /* NTA CBT Palette Colors */
-  --cbt-not-visited-bg: #334155;
-  --cbt-not-visited-text: #F1F5F9;
-  --cbt-not-answered-bg: #DC2626;
+  --cbt-not-visited-bg: #363531;
+  --cbt-not-visited-text: #F4F3EF;
+  --cbt-not-answered-bg: #C2410C;
   --cbt-not-answered-text: #FFFFFF;
-  --cbt-answered-bg: #16A34A;
+  --cbt-answered-bg: #15803D;
   --cbt-answered-text: #FFFFFF;
-  --cbt-marked-bg: #7C3AED;
+  --cbt-marked-bg: #6D28D9;
   --cbt-marked-text: #FFFFFF;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.36);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.52);
 }

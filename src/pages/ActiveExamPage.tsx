@@ -789,7 +789,7 @@ export const ActiveExamPage: React.FC = () => {
 
             {sectionsForActiveSubject.length > 1 && (
               <div className={styles.tabGroup}>
-                <span style={{ fontSize: '0.76rem', color: '#475569', fontWeight: 600 }}>Section:</span>
+                <span style={{ fontSize: '0.76rem', color: '#57534E', fontWeight: 600 }}>Section:</span>
                 {sectionsForActiveSubject.map((sec) => {
                   const isSecActive = currentTQ.section_name === sec.name;
                   return (
@@ -857,7 +857,7 @@ export const ActiveExamPage: React.FC = () => {
                     <img
                       src={q.image_url}
                       alt={`Question ${currentTQ.question_order} diagram`}
-                      style={{ maxWidth: '100%', maxHeight: '340px', border: '1px solid #CBD5E1', borderRadius: '3px' }}
+                      style={{ maxWidth: '100%', maxHeight: '340px', border: '1px solid #CECBC2', borderRadius: '3px' }}
                     />
                   </div>
                 )}
@@ -866,7 +866,7 @@ export const ActiveExamPage: React.FC = () => {
                   <div className={styles.numInputWrap}>
                     <label
                       htmlFor="cbt-num-input"
-                      style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#1E293B' }}
+                      style={{ display: 'block', fontSize: '0.84rem', fontWeight: 600, color: '#292524' }}
                     >
                       Enter Numerical Answer
                     </label>
@@ -901,7 +901,7 @@ export const ActiveExamPage: React.FC = () => {
                               className={isMulti ? styles.checkboxSquare : styles.radioCircle}
                               aria-hidden="true"
                             />
-                            <strong style={{ minWidth: '1.65rem', color: '#0F172A' }}>
+                            <strong style={{ minWidth: '1.65rem', color: '#1A1918' }}>
                               ({opt.option_label})
                             </strong>
                             <div style={{ flex: 1, minWidth: 0 }}>
@@ -1033,10 +1033,10 @@ export const ActiveExamPage: React.FC = () => {
       {showSubmitModal && (
         <div className={styles.modalBackdropNta} role="dialog" aria-modal="true">
           <div className={styles.modalDialogNta}>
-            <h2 style={{ margin: '0 0 0.35rem 0', fontSize: '1.15rem', color: '#0F172A' }}>
+            <h2 style={{ margin: '0 0 0.35rem 0', fontSize: '1.15rem', color: '#1A1918' }}>
               {t.exam.confirmSubmitTitle}
             </h2>
-            <p style={{ margin: 0, fontSize: '0.86rem', color: '#475569' }}>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: '#57534E' }}>
               {t.exam.confirmSubmitWarning}
             </p>
 
@@ -1082,13 +1082,13 @@ export const ActiveExamPage: React.FC = () => {
           className={styles.modalBackdropNta}
           role="alertdialog"
           aria-modal="true"
-          style={{ zIndex: 2000, backgroundColor: 'rgba(15, 23, 42, 0.9)' }}
+          style={{ zIndex: 2000, backgroundColor: 'rgba(20, 20, 19, 0.88)' }}
         >
           <div className={styles.modalDialogNta} style={{ maxWidth: '440px', textAlign: 'center' }}>
             <h2 style={{ color: '#DC2626', margin: '0 0 0.5rem 0', fontSize: '1.15rem' }}>
               Fullscreen Mode Required
             </h2>
-            <p style={{ fontSize: '0.9rem', color: '#334155', margin: '0 0 1rem 0' }}>
+            <p style={{ fontSize: '0.9rem', color: '#44403C', margin: '0 0 1rem 0' }}>
               You exited fullscreen mode. You must re-enter fullscreen within{' '}
               <strong className="mono" style={{ color: '#DC2626', fontSize: '1.1rem' }}>
                 {fsSecondsLeft}s

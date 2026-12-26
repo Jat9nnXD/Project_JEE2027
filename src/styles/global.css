@@ -208,7 +208,7 @@ p {
 
 .btn-primary {
   background-color: var(--accent-primary);
-  color: #ffffff;
+  color: var(--accent-on);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -285,7 +285,7 @@ p {
 }
 
 .card-interactive:hover {
-  border-color: var(--accent-primary);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
   transform: translate3d(0, -2px, 0);
   text-decoration: none;
@@ -619,7 +619,7 @@ table.data-table tr:last-child td {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: rgba(20, 20, 19, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -135,7 +135,7 @@ export const StudentDashboardPage: React.FC = () => {
                   height: 52,
                   borderRadius: '50%',
                   backgroundColor: 'var(--accent-primary)',
-                  color: '#ffffff',
+                  color: 'var(--accent-on)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
