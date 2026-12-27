@@ -70,6 +70,10 @@ export const LandingPage: React.FC = () => {
                 <span>{user ? 'Go to Dashboard' : 'Start Practicing'}</span>
                 <ArrowRight size={16} />
               </Link>
+              <Link to="/demo" className="btn btn-outline">
+                <Monitor size={16} />
+                <span>Try Live Demo</span>
+              </Link>
               {!user && (
                 <Link to="/login" className="btn btn-secondary">
                   Log In

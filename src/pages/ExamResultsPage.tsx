@@ -15,6 +15,7 @@ import {
   BookOpen,
   ArrowRight,
   BarChart3,
+  Printer,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { MathText } from '../components/MathText';
@@ -342,6 +343,14 @@ export const ExamResultsPage: React.FC = () => {
           <h1 style={{ margin: 0 }}>{result.test?.title ?? 'Examination Result'}</h1>
         </div>
         <div className={styles.headerActions}>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn btn-secondary btn-sm"
+            title="Print or save this report as PDF"
+          >
+            <Printer size={14} /> PDF Report
+          </button>
           <a
             href="#question-review"
             onClick={() => {

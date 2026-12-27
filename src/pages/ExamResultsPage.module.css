@@ -385,3 +385,20 @@
     font-size: 1.7rem;
   }
 }
+
+@media print {
+  .headerActions {
+    display: none !important;
+  }
+
+  .heroGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reviewCard,
+  .subjectCard,
+  .statCard {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
