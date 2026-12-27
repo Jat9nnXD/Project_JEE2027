@@ -65,22 +65,50 @@ export const BulkImportPage: React.FC = () => {
     setSummary(null);
     setValidatedRows([]);
 
-    const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: 'array' });
-    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-    const json = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, { defval: '' });
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const MAX_ROWS = 500;
+    const ALLOWED_EXT = /\.(csv|xlsx|xls)$/i;
+    const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+    if (!ALLOWED_EXT.test(file.name)) {
+      showToast('Only .csv, .xlsx, or .xls files are allowed.', 'error');
+      return;
+    }
+
+    if (file.size > MAX_FILE_BYTES) {
+      showToast('File too large. Maximum allowed size is 5 MB.', 'error');
+      return;
+    }
+
+    let json: Record<string, unknown>[];
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array', cellFormula: false, cellHTML: false });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      json = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, { defval: '' });
+    } catch {
+      showToast('Could not safely parse spreadsheet file.', 'error');
+      return;
+    }
 
     if (json.length === 0) {
       showToast('The uploaded file contains no rows.', 'error');
       return;
     }
 
-    const headers = Object.keys(json[0]);
+    if (json.length > MAX_ROWS) {
+      showToast(`Too many rows (${json.length}). Maximum ${MAX_ROWS} rows per import.`, 'error');
+      return;
+    }
+
+    const headers = Object.keys(json[0]).filter((h) => !FORBIDDEN_KEYS.has(h));
     setRawHeaders(headers);
     setRawRecords(
       json.map((r) => {
         const out: Record<string, string> = {};
-        for (const k of headers) out[k] = String(r[k] ?? '').trim();
+        for (const k of headers) {
+          out[k] = Object.prototype.hasOwnProperty.call(r, k) ? String(r[k] ?? '').trim() : '';
+        }
         return out;
       })
     );

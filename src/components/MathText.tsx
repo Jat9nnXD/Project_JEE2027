@@ -20,6 +20,8 @@ function renderKatexCached(expr: string, displayMode: boolean): string {
     displayMode,
     throwOnError: false,
     strict: false,
+    trust: false,
+    maxExpand: 1000,
   });
 
   if (katexCache.size >= MAX_CACHE_ENTRIES) {

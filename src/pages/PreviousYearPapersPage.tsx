@@ -251,7 +251,7 @@ export const PreviousYearPapersPage: React.FC = () => {
                       </div>
 
                       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        {exam.official_bulletin_url && (
+                        {exam.official_bulletin_url && /^https?:\/\//i.test(exam.official_bulletin_url) && (
                           <a
                             href={exam.official_bulletin_url}
                             target="_blank"
@@ -264,7 +264,9 @@ export const PreviousYearPapersPage: React.FC = () => {
                             <ExternalLink size={13} />
                           </a>
                         )}
-                        {primarySource?.official_url && primarySource.official_url !== exam.official_bulletin_url && (
+                        {primarySource?.official_url &&
+                          /^https?:\/\//i.test(primarySource.official_url) &&
+                          primarySource.official_url !== exam.official_bulletin_url && (
                           <a
                             href={primarySource.official_url}
                             target="_blank"
