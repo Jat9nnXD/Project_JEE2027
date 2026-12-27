@@ -131,6 +131,11 @@
 }
 
 .sidebar {
+  position: sticky;
+  top: 58px;
+  align-self: flex-start;
+  height: calc(100vh - 58px);
+  overflow-y: auto;
   width: 244px;
   flex-shrink: 0;
   background-color: var(--bg-surface);
