@@ -93,8 +93,9 @@ describe('LandingPage', () => {
         </I18nProvider>
       </ThemeProvider>
     );
-    expect(screen.getByText(/Practice Like the Real Examination/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Practice like the real exam/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Start Practicing/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Try Live Demo/i }).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Privacy Policy/i })).toBeInTheDocument();
   });
 });
