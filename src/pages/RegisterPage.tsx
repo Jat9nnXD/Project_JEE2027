@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { PasswordStrengthMeter } from '../components/motion';
 
 export const RegisterPage: React.FC = () => {
   const { signUpWithEmail, signInWithGoogle, isConfigured } = useAuth();
@@ -131,6 +132,7 @@ export const RegisterPage: React.FC = () => {
               autoComplete="new-password"
               placeholder="••••••••"
             />
+            <PasswordStrengthMeter password={password} />
           </div>
 
           <button

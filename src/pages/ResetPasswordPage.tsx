@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { PasswordStrengthMeter } from '../components/motion';
 
 export const ResetPasswordPage: React.FC = () => {
   const { updatePassword } = useAuth();
@@ -68,6 +69,7 @@ export const ResetPasswordPage: React.FC = () => {
               onChange={(e) => setConfirm(e.target.value)}
               required
             />
+            <PasswordStrengthMeter password={password} confirmPassword={confirm} />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
             {submitting ? 'Updating...' : 'Update Password'}

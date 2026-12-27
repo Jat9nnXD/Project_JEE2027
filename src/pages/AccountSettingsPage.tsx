@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { PasswordStrengthMeter } from '../components/motion';
 
 interface NotificationPrefs {
   dailyStudyReminders: boolean;
@@ -173,6 +174,7 @@ export const AccountSettingsPage: React.FC = () => {
               minLength={8}
               required
             />
+            <PasswordStrengthMeter password={newPassword} />
           </div>
           <button type="submit" className="btn btn-primary" disabled={updating}>
             {updating ? 'Updating...' : 'Update Password'}

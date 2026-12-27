@@ -1,0 +1,476 @@
+/* ==========================================================================
+   Microinteractions & Modern Motion System
+   100% GPU-composited (transform / opacity / clip-path) & reduced-motion safe
+   ========================================================================== */
+
+/* 1. Radial View Transition Theme Switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* 2. Step Progress Indicator (animated connector fill · 220ms) */
+.step-progress {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.step-progress--horizontal {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.step-progress--vertical {
+  flex-direction: column;
+}
+
+.step-progress-item {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 0.65rem;
+}
+
+.step-progress--horizontal .step-progress-item {
+  flex-direction: column;
+}
+
+.step-progress--vertical .step-progress-item {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.step-progress-track {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.step-progress--horizontal .step-progress-track {
+  width: 100%;
+}
+
+.step-progress--vertical .step-progress-track {
+  flex-direction: column;
+  align-items: center;
+}
+
+.step-progress-node {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-muted);
+  transition:
+    background-color 200ms var(--ease-snappy),
+    border-color 200ms var(--ease-snappy),
+    color 200ms var(--ease-snappy),
+    transform 200ms var(--ease-spring);
+}
+
+.step-progress-item.is-active .step-progress-node {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  background-color: var(--bg-surface-elevated);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.step-progress-item.is-completed .step-progress-node {
+  background-color: var(--status-success);
+  border-color: var(--status-success);
+  color: #ffffff;
+  transform: scale(1.04);
+}
+
+.step-progress-line {
+  background-color: var(--border-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.step-progress--horizontal .step-progress-line {
+  height: 2px;
+  margin-left: 0.5rem;
+}
+
+.step-progress--vertical .step-progress-line {
+  width: 2px;
+  min-height: 22px;
+  margin-top: 0.35rem;
+}
+
+.step-progress-line-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--status-success);
+  transition: transform 220ms var(--ease-snappy);
+  will-change: transform;
+}
+
+.step-progress--horizontal .step-progress-line-fill {
+  transform-origin: left center;
+}
+
+.step-progress--vertical .step-progress-line-fill {
+  transform-origin: top center;
+}
+
+.step-progress-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color 180ms var(--ease-standard);
+}
+
+.step-progress-item.is-completed .step-progress-title,
+.step-progress-item.is-active .step-progress-title {
+  color: var(--text-primary);
+}
+
+.step-progress-subtitle {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .step-progress--horizontal {
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .step-progress--horizontal .step-progress-item {
+    flex-direction: row;
+    align-items: center;
+  }
+  .step-progress--horizontal .step-progress-track {
+    width: auto;
+  }
+  .step-progress--horizontal .step-progress-line {
+    display: none;
+  }
+}
+
+/* 3. Skeleton-to-Content Cross-Fade (zero layout shift) */
+.skeleton-fade {
+  display: grid;
+}
+
+.skeleton-fade-layer {
+  grid-area: 1 / 1;
+  transition: opacity 240ms var(--ease-snappy), transform 240ms var(--ease-snappy);
+}
+
+.skeleton-fade.is-loading .skeleton-fade-placeholder {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.skeleton-fade.is-loading .skeleton-fade-content {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  pointer-events: none;
+}
+
+.skeleton-fade.is-loaded .skeleton-fade-placeholder {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 220ms var(--ease-snappy), visibility 0s linear 220ms;
+}
+
+.skeleton-fade.is-loaded .skeleton-fade-content {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+/* 4. Live Password Strength Meter */
+.pw-meter {
+  margin-top: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pw-meter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+}
+
+.pw-meter-label {
+  color: var(--text-muted);
+}
+
+.pw-meter-value {
+  font-weight: 600;
+  transition: color 180ms var(--ease-standard);
+}
+
+.pw-meter-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3rem;
+}
+
+.pw-meter-track {
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--bg-muted);
+  overflow: hidden;
+}
+
+.pw-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-snappy), background-color 220ms var(--ease-standard);
+  will-change: transform;
+}
+
+.pw-meter-rules {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+}
+
+.pw-meter-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  transition: color 160ms var(--ease-standard);
+}
+
+.pw-meter-rule-met {
+  color: var(--status-success);
+  font-weight: 500;
+}
+
+.pw-meter-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 200ms var(--ease-spring);
+}
+
+.pw-meter-rule-met .pw-meter-icon {
+  transform: scale(1.1);
+}
+
+/* 5. Elastic Overscroll Container Hint */
+.elastic-scroll {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* 7. Hold to Confirm Destructive Button */
+.hold-confirm-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+}
+
+.hold-confirm-fill {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--status-danger) 20%, transparent);
+  transform-origin: left center;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hold-confirm-btn.is-holding {
+  border-color: color-mix(in srgb, var(--status-danger) 45%, transparent);
+  color: var(--status-danger);
+}
+
+.hold-confirm-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hold-confirm-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 8. Floating Selection Toolbar */
+.floating-selection-toolbar {
+  position: fixed;
+  transform: translate(-50%, 0);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.28rem 0.4rem;
+  border-radius: 999px;
+  background-color: var(--accent-primary);
+  color: var(--accent-on);
+  box-shadow: var(--shadow-lg);
+  animation: popIn 160ms var(--ease-spring) both;
+}
+
+.floating-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-standard);
+}
+
+.floating-toolbar-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme='dark'] .floating-toolbar-btn:hover {
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.floating-toolbar-divider {
+  width: 1px;
+  height: 14px;
+  background-color: currentColor;
+  opacity: 0.24;
+}
+
+/* 9. Subtle Decorative Particle Burst (360ms fade) */
+@keyframes particleFly {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--particle-angle)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--particle-angle)) translateY(-18px) scale(0.35);
+  }
+}
+
+.particle-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.particle-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.particle-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--status-success);
+  animation: particleFly 360ms var(--ease-snappy) var(--particle-delay) forwards;
+  will-change: transform, opacity;
+}
+
+/* 11. Empty-State & Item Removal Transition (collapse 200ms -> rise 220ms) */
+@keyframes itemCollapse {
+  0% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes emptyStateRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.item-collapsing {
+  animation: itemCollapse 200ms var(--ease-snappy) forwards;
+  pointer-events: none;
+}
+
+.empty-state-rise {
+  animation: emptyStateRise 220ms var(--ease-snappy) both;
+}
+
+/* Modern Polish Accents */
+.modern-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  text-align: center;
+  padding: 2.25rem 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background-color: color-mix(in srgb, var(--bg-surface) 60%, transparent);
+}
+
+.modern-empty-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.card {
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}

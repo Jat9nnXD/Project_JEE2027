@@ -14,6 +14,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { supabase } from '../lib/supabase';
+import {
+  HoldToConfirmButton,
+  ParticleBurst,
+  StepProgress,
+} from '../components/motion';
+import type { StepItem } from '../components/motion';
 
 interface PlannerTask {
   id: string;
@@ -85,6 +91,8 @@ export const StudyPlannerPage: React.FC = () => {
   const [subject, setSubject] = useState<PlannerTask['subject']>('Physics');
   const [kind, setKind] = useState<PlannerTask['kind']>('daily');
   const [dueDate, setDueDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [celebratingId, setCelebratingId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   const persist = (nextTasks: PlannerTask[], nextGoals: SubjectGoals) => {
     if (!storageKey) return;
@@ -135,15 +143,29 @@ export const StudyPlannerPage: React.FC = () => {
   };
 
   const toggleTask = (id: string) => {
+    const target = tasks.find((t) => t.id === id);
+    const completing = target ? !target.completed : false;
     const nextTasks = tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t));
     setTasks(nextTasks);
     persist(nextTasks, goals);
+    if (completing) {
+      setCelebratingId(id);
+      window.setTimeout(() => {
+        setCelebratingId((curr) => (curr === id ? null : curr));
+      }, 420);
+    }
   };
 
   const deleteTask = (id: string) => {
-    const nextTasks = tasks.filter((t) => t.id !== id);
-    setTasks(nextTasks);
-    persist(nextTasks, goals);
+    setRemovingId(id);
+    window.setTimeout(() => {
+      setTasks((prev) => {
+        const nextTasks = prev.filter((t) => t.id !== id);
+        persist(nextTasks, goals);
+        return nextTasks;
+      });
+      setRemovingId((curr) => (curr === id ? null : curr));
+    }, 200);
   };
 
   const updateGoal = (sub: keyof SubjectGoals, value: number) => {
@@ -157,6 +179,14 @@ export const StudyPlannerPage: React.FC = () => {
   const revisionTasks = useMemo(() => tasks.filter((t) => t.kind === 'revision'), [tasks]);
   const completedCount = useMemo(() => tasks.filter((t) => t.completed).length, [tasks]);
   const progressPct = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+
+  const milestoneSteps: StepItem[] = [
+    { id: 'plan', title: 'Plan targets', subtitle: `${tasks.length} added` },
+    { id: 'momentum', title: 'Halfway mark', subtitle: '50%+ done' },
+    { id: 'complete', title: 'All caught up', subtitle: '100% done' },
+  ];
+  const milestoneDone =
+    tasks.length === 0 ? 0 : progressPct >= 100 ? 3 : progressPct >= 50 ? 2 : 1;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -212,6 +242,9 @@ export const StudyPlannerPage: React.FC = () => {
               willChange: 'transform',
             }}
           />
+        </div>
+        <div style={{ marginTop: '1rem', paddingTop: '0.9rem', borderTop: '1px solid var(--border-subtle)' }}>
+          <StepProgress steps={milestoneSteps} completedCount={milestoneDone} orientation="horizontal" />
         </div>
       </div>
 
@@ -342,14 +375,23 @@ export const StudyPlannerPage: React.FC = () => {
             <span className="badge badge-neutral">{dailyTasks.length}</span>
           </div>
           {dailyTasks.length === 0 ? (
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>
-              No daily targets yet. Add your first study target above.
-            </p>
+            <div className="modern-empty-card empty-state-rise">
+              <span className="modern-empty-icon" aria-hidden="true">
+                <CalendarCheck size={18} />
+              </span>
+              <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                You&apos;re all caught up
+              </strong>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                No daily targets yet. Add your first study target above.
+              </p>
+            </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               {dailyTasks.map((task) => (
                 <div
                   key={task.id}
+                  className={removingId === task.id ? 'item-collapsing' : ''}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -359,6 +401,7 @@ export const StudyPlannerPage: React.FC = () => {
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--border-subtle)',
                     backgroundColor: task.completed ? 'var(--bg-muted)' : 'var(--bg-surface)',
+                    transition: 'background-color 180ms var(--ease-standard), border-color 180ms var(--ease-standard)',
                   }}
                 >
                   <button
@@ -378,11 +421,14 @@ export const StudyPlannerPage: React.FC = () => {
                       minWidth: 0,
                     }}
                   >
-                    {task.completed ? (
-                      <CheckCircle2 size={18} style={{ color: 'var(--status-success)', flexShrink: 0 }} />
-                    ) : (
-                      <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                    )}
+                    <span className="particle-anchor">
+                      {task.completed ? (
+                        <CheckCircle2 size={18} style={{ color: 'var(--status-success)', flexShrink: 0 }} />
+                      ) : (
+                        <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                      )}
+                      <ParticleBurst active={celebratingId === task.id} />
+                    </span>
                     <div style={{ minWidth: 0 }}>
                       <div
                         style={{
@@ -399,14 +445,15 @@ export const StudyPlannerPage: React.FC = () => {
                       </div>
                     </div>
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => deleteTask(task.id)}
-                    aria-label="Delete task"
+                  <HoldToConfirmButton
+                    durationMs={800}
+                    holdingLabel="Hold"
+                    ariaLabel="Hold to delete task"
+                    title="Hold to delete task"
+                    onConfirm={() => deleteTask(task.id)}
                   >
                     <Trash2 size={15} />
-                  </button>
+                  </HoldToConfirmButton>
                 </div>
               ))}
             </div>
@@ -423,14 +470,23 @@ export const StudyPlannerPage: React.FC = () => {
             <span className="badge badge-neutral">{revisionTasks.length}</span>
           </div>
           {revisionTasks.length === 0 ? (
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', margin: 0 }}>
-              No revision topics scheduled. Switch Category to &ldquo;Revision Schedule&rdquo; to plan chapter revisions.
-            </p>
+            <div className="modern-empty-card empty-state-rise">
+              <span className="modern-empty-icon" aria-hidden="true">
+                <BookMarked size={18} />
+              </span>
+              <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                No revisions pending
+              </strong>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                Switch Category to &ldquo;Revision Schedule&rdquo; to plan chapter revisions.
+              </p>
+            </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               {revisionTasks.map((task) => (
                 <div
                   key={task.id}
+                  className={removingId === task.id ? 'item-collapsing' : ''}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -440,6 +496,7 @@ export const StudyPlannerPage: React.FC = () => {
                     borderRadius: 'var(--radius-sm)',
                     border: '1px solid var(--border-subtle)',
                     backgroundColor: task.completed ? 'var(--bg-muted)' : 'var(--bg-surface)',
+                    transition: 'background-color 180ms var(--ease-standard), border-color 180ms var(--ease-standard)',
                   }}
                 >
                   <button
@@ -459,11 +516,14 @@ export const StudyPlannerPage: React.FC = () => {
                       minWidth: 0,
                     }}
                   >
-                    {task.completed ? (
-                      <CheckCircle2 size={18} style={{ color: 'var(--status-success)', flexShrink: 0 }} />
-                    ) : (
-                      <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                    )}
+                    <span className="particle-anchor">
+                      {task.completed ? (
+                        <CheckCircle2 size={18} style={{ color: 'var(--status-success)', flexShrink: 0 }} />
+                      ) : (
+                        <Circle size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                      )}
+                      <ParticleBurst active={celebratingId === task.id} />
+                    </span>
                     <div style={{ minWidth: 0 }}>
                       <div
                         style={{
@@ -480,14 +540,15 @@ export const StudyPlannerPage: React.FC = () => {
                       </div>
                     </div>
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => deleteTask(task.id)}
-                    aria-label="Delete revision item"
+                  <HoldToConfirmButton
+                    durationMs={800}
+                    holdingLabel="Hold"
+                    ariaLabel="Hold to delete revision item"
+                    title="Hold to delete revision item"
+                    onConfirm={() => deleteTask(task.id)}
                   >
                     <Trash2 size={15} />
-                  </button>
+                  </HoldToConfirmButton>
                 </div>
               ))}
             </div>

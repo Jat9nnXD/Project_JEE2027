@@ -2,14 +2,37 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 
 export type Theme = 'light' | 'dark';
 
+export interface ThemeOrigin {
+  x: number;
+  y: number;
+}
+
 interface ThemeContextValue {
   theme: Theme;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeOrigin | React.MouseEvent<HTMLElement>) => void;
   setTheme: (theme: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 const THEME_KEY = 'jee_cbt_theme';
+
+function extractOrigin(origin?: ThemeOrigin | React.MouseEvent<HTMLElement>): ThemeOrigin {
+  if (origin && 'currentTarget' in origin) {
+    const rect = origin.currentTarget.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
+  if (origin && typeof origin.x === 'number' && typeof origin.y === 'number') {
+    return origin;
+  }
+  return { x: window.innerWidth - 48, y: 28 };
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (updateCallback: () => void) => {
+    ready: Promise<void>;
+    finished: Promise<void>;
+  };
+};
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
@@ -23,7 +46,51 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const toggleTheme = useCallback(() => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light')), []);
+  const toggleTheme = useCallback((origin?: ThemeOrigin | React.MouseEvent<HTMLElement>) => {
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
+    const doc = document as ViewTransitionDocument;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (!doc.startViewTransition || prefersReduced) {
+      setThemeState(next);
+      return;
+    }
+
+    const { x, y } = extractOrigin(origin);
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = doc.startViewTransition(() => {
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(THEME_KEY, next);
+      setThemeState(next);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 460,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // Ignore aborted view transitions on rapid toggles
+      });
+  }, [theme]);
+
   const setTheme = useCallback((next: Theme) => setThemeState(next), []);
   const value = useMemo(() => ({ theme, toggleTheme, setTheme }), [theme, toggleTheme, setTheme]);
 

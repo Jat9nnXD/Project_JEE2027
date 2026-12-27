@@ -311,7 +311,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            onClick={toggleTheme}
+            onClick={(e) => toggleTheme(e)}
             title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
             aria-label={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
           >
@@ -672,7 +672,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 Esc
               </button>
             </div>
-            <div style={{ maxHeight: '340px', overflowY: 'auto', padding: '0.5rem' }}>
+            <div className="elastic-scroll" style={{ maxHeight: '340px', overflowY: 'auto', padding: '0.5rem' }}>
               {[
                 ...QUICK_NAV_ITEMS.filter(
                   (item) =>
