@@ -18,6 +18,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -75,7 +76,18 @@ textarea,
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 12px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sectionGlide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
@@ -91,7 +103,7 @@ textarea,
 @keyframes popIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.97);
+    transform: translate3d(0, 14px, 0) scale(0.955);
   }
   to {
     opacity: 1;
@@ -102,7 +114,7 @@ textarea,
 @keyframes dropdownIn {
   from {
     opacity: 0;
-    transform: translate3d(0, -6px, 0) scale(0.97);
+    transform: translate3d(0, -8px, 0) scale(0.955);
   }
   to {
     opacity: 1;
@@ -113,7 +125,7 @@ textarea,
 @keyframes toastIn {
   from {
     opacity: 0;
-    transform: translate3d(18px, 0, 0) scale(0.96);
+    transform: translate3d(24px, 0, 0) scale(0.94);
   }
   to {
     opacity: 1;
@@ -137,8 +149,17 @@ textarea,
 }
 
 .page-enter {
-  animation: pageEnter var(--dur-normal) var(--ease-snappy) both;
+  animation: pageEnter var(--dur-slow) var(--ease-fluid) both;
+  will-change: transform, opacity;
 }
+
+/* Silky staggered cascade for top-level dashboard & page sections */
+.page-enter > div > *:nth-child(1) { animation: sectionGlide 340ms var(--ease-fluid) 20ms both; }
+.page-enter > div > *:nth-child(2) { animation: sectionGlide 360ms var(--ease-fluid) 60ms both; }
+.page-enter > div > *:nth-child(3) { animation: sectionGlide 380ms var(--ease-fluid) 100ms both; }
+.page-enter > div > *:nth-child(4) { animation: sectionGlide 400ms var(--ease-fluid) 140ms both; }
+.page-enter > div > *:nth-child(5) { animation: sectionGlide 420ms var(--ease-fluid) 180ms both; }
+.page-enter > div > *:nth-child(6) { animation: sectionGlide 440ms var(--ease-fluid) 210ms both; }
 
 .route-loader {
   position: fixed;
@@ -188,10 +209,12 @@ p {
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   transition:
-    transform var(--dur-instant) var(--ease-snappy),
+    transform 160ms var(--ease-spring),
     background-color var(--dur-fast) var(--ease-standard),
     border-color var(--dur-fast) var(--ease-standard),
     color var(--dur-fast) var(--ease-standard),
+    box-shadow 220ms var(--ease-fluid),
+    filter var(--dur-fast) var(--ease-standard),
     opacity var(--dur-fast) var(--ease-standard);
   text-decoration: none;
   min-height: 38px;
@@ -199,7 +222,8 @@ p {
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.97) translateZ(0);
+  transform: scale(0.96) translateZ(0);
+  transition-duration: 80ms;
 }
 
 .btn:disabled {

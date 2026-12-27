@@ -141,6 +141,7 @@
   gap: 0.2rem;
   overscroll-behavior: contain;
   contain: layout style;
+  transition: width 280ms var(--ease-fluid), padding 280ms var(--ease-fluid);
 }
 
 .sidebarCollapsed {
@@ -184,14 +185,23 @@
   font-size: 0.89rem;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    transform 180ms var(--ease-fluid),
+    background-color 180ms var(--ease-standard),
+    color 180ms var(--ease-standard),
+    box-shadow 200ms var(--ease-fluid);
   white-space: nowrap;
 }
 
 .navItem:hover {
   background-color: var(--bg-muted);
   color: var(--text-primary);
+  transform: translate3d(3px, 0, 0);
   text-decoration: none;
+}
+
+.navItem:active {
+  transform: scale(0.98) translate3d(1px, 0, 0);
 }
 
 .navItemActive {
@@ -199,6 +209,10 @@
   color: var(--accent-text);
   font-weight: 600;
   box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.navItemActive:hover {
+  transform: none;
 }
 
 .navLabel {
@@ -321,7 +335,7 @@
   z-index: 60;
   overflow: hidden;
   transform-origin: top right;
-  animation: dropdownIn var(--dur-fast) var(--ease-snappy) both;
+  animation: dropdownIn var(--dur-normal) var(--ease-fluid) both;
 }
 
 .notifMenu {
@@ -347,7 +361,7 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard);
+  transition: background-color var(--dur-fast) var(--ease-standard), transform 160ms var(--ease-fluid);
 }
 
 .dropdownItem:hover {
@@ -381,7 +395,7 @@
     z-index: 50;
     width: 256px;
     transform: translate3d(-100%, 0, 0);
-    transition: transform var(--dur-normal) var(--ease-snappy);
+    transition: transform 320ms var(--ease-fluid);
     will-change: transform;
     box-shadow: var(--shadow-lg);
     overflow-y: auto;
@@ -397,9 +411,11 @@
     top: 58px;
     inset-inline: 0;
     bottom: 0;
-    background-color: rgba(20, 20, 19, 0.45);
+    background-color: rgba(11, 14, 20, 0.52);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 45;
-    animation: fadeIn var(--dur-fast) var(--ease-standard) both;
+    animation: fadeIn var(--dur-normal) var(--ease-fluid) both;
   }
 
   .mainContent {
