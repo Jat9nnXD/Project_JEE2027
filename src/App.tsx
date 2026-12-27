@@ -18,6 +18,9 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((m
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
 const DemoExamPage = lazy(() => import('./pages/DemoExamPage').then((m) => ({ default: m.DemoExamPage })));
+const PercentileCalculatorPage = lazy(() =>
+  import('./pages/PercentileCalculatorPage').then((m) => ({ default: m.PercentileCalculatorPage }))
+);
 
 // Lazy-loaded Student Pages
 const StudentDashboardPage = lazy(() => import('./pages/StudentDashboardPage').then((m) => ({ default: m.StudentDashboardPage })));
@@ -72,6 +75,7 @@ export function App() {
                   {/* Public Routes */}
                   <Route path="/" element={<Layout><LandingPage /></Layout>} />
                   <Route path="/demo" element={<DemoExamPage />} />
+                  <Route path="/percentile-calculator" element={<WithLayout><PercentileCalculatorPage /></WithLayout>} />
                   <Route path="/login" element={<WithLayout><LoginPage /></WithLayout>} />
                   <Route path="/register" element={<WithLayout><RegisterPage /></WithLayout>} />
                   <Route path="/forgot-password" element={<WithLayout><ForgotPasswordPage /></WithLayout>} />

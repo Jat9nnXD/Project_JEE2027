@@ -422,7 +422,9 @@ export const LandingPage: React.FC = () => {
           <strong>{t.brand.name}</strong> — Free JEE Main Paper 1 Practice Platform.{' '}
           <span style={{ fontSize: '0.78rem', opacity: 0.8 }}>{t.brand.disclaimer}</span>
         </div>
-        <div style={{ display: 'flex', gap: '1.25rem' }}>
+        <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
+          <Link to="/percentile-calculator">Percentile Calculator</Link>
+          <Link to="/demo">Live Demo</Link>
           <Link to="/privacy">Privacy Policy</Link>
           <Link to="/terms">Terms &amp; Conditions</Link>
           <a href="mailto:support@jeecbt.example.com">Contact</a>

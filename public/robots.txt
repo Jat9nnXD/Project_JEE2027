@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /demo
+Allow: /percentile-calculator
+Allow: /privacy
+Allow: /terms
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /exam/attempt/
+Disallow: /results/
+Disallow: /profile
+Disallow: /settings
+
+# Replace with your deployed domain when submitting to Google Search Console
+Sitemap: https://your-domain.vercel.app/sitemap.xml

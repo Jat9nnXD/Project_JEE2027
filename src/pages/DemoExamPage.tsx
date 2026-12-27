@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Bookmark,
+  Share2,
 } from 'lucide-react';
 import { MathText } from '../components/MathText';
 import styles from './DemoExamPage.module.css';
@@ -304,6 +305,10 @@ export const DemoExamPage: React.FC = () => {
 
   if (submitted) {
     const totalFlags = tabSwitches + fsExits;
+    const demoUrl = typeof window !== 'undefined' ? `${window.location.origin}/demo` : '/demo';
+    const challengeMsg = `I scored ${summary.score}/${summary.maxMarks} (${summary.accuracy}% accuracy) on the Easy Learns JEE Main Mini CBT! Can you beat my score? ${demoUrl}`;
+    const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(challengeMsg)}`;
+
     return (
       <div className={styles.shell}>
         <header className={`${styles.topbar} ${styles.noPrint}`}>
@@ -312,6 +317,15 @@ export const DemoExamPage: React.FC = () => {
             <span className={styles.brandTitle}>Easy Learns Mini CBT</span>
           </div>
           <div className={styles.topRight}>
+            <a
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              <Share2 size={14} />
+              <span>Challenge Friend</span>
+            </a>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => window.print()}>
               <Printer size={14} />
               <span>Print / PDF</span>
