@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp, CalendarCheck, Clock, Award, Target, CheckCircle2 } from 'lucide-react';
+import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp, CalendarCheck, Clock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import type { Result } from '../types/database';
@@ -111,51 +111,45 @@ export const StudentDashboardPage: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      {/* Welcome Banner */}
+      {/* Header */}
       <div
-        className="card"
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: '1rem',
-          padding: '1.35rem 1.5rem',
-          background:
-            'radial-gradient(ellipse 65% 120% at 10% 0%, rgba(59, 130, 246, 0.14), transparent 65%), radial-gradient(ellipse 55% 120% at 95% 100%, rgba(16, 185, 129, 0.1), transparent 65%), var(--bg-surface-elevated)',
-          borderColor: 'color-mix(in srgb, var(--accent-primary) 26%, var(--border-subtle))',
+          gap: '16px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.95rem' }}>
-          <Link to="/profile" aria-label="View my profile" style={{ flexShrink: 0, textDecoration: 'none' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Link to="/profile" aria-label="View profile" style={{ flexShrink: 0, textDecoration: 'none' }}>
             {profile?.avatar_url ? (
               <img
                 src={profile.avatar_url}
                 alt={displayName}
                 style={{
-                  width: 54,
-                  height: 54,
+                  width: 44,
+                  height: 44,
                   borderRadius: '50%',
                   objectFit: 'cover',
-                  border: '2px solid var(--accent-primary)',
-                  boxShadow: '0 0 0 3px var(--accent-soft)',
+                  border: '1px solid var(--border-strong)',
                   display: 'block',
                 }}
               />
             ) : (
               <div
                 style={{
-                  width: 54,
-                  height: 54,
+                  width: 44,
+                  height: 44,
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%)',
-                  color: '#ffffff',
+                  backgroundColor: 'var(--bg-muted)',
+                  border: '1px solid var(--border-strong)',
+                  color: 'var(--text-primary)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '1.15rem',
-                  fontWeight: 800,
-                  boxShadow: '0 6px 18px -4px var(--accent-glow)',
+                  fontSize: '0.95rem',
+                  fontWeight: 500,
                 }}
               >
                 {initials}
@@ -163,82 +157,72 @@ export const StudentDashboardPage: React.FC = () => {
             )}
           </Link>
           <div>
-            <h1 style={{ marginBottom: '0.25rem', fontSize: '1.55rem' }}>
-              Welcome back, {displayName}
-            </h1>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+            <h1 style={{ margin: 0, fontSize: '1.75rem', fontWeight: 500 }}>Overview</h1>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+              <span>{displayName}</span>
+              <span>·</span>
               <span>{profile?.target_exam || `JEE Main ${profile?.target_year ?? 2027}`}</span>
               {profile?.target_percentile !== null && profile?.target_percentile !== undefined && (
-                <span className="badge badge-success">Target: {profile.target_percentile}%ile</span>
+                <>
+                  <span>·</span>
+                  <span>Target {profile.target_percentile}%ile</span>
+                </>
               )}
               {profile?.student_id && (
-                <span className="badge badge-info mono">{profile.student_id}</span>
+                <span className="mono" style={{ fontSize: '0.76rem', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
+                  {profile.student_id}
+                </span>
               )}
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link to="/profile" className="btn btn-secondary">
-            My Profile
+            Profile
           </Link>
           <Link to="/tests" className="btn btn-primary">
-            <span>Start a Mock Test</span>
-            <ArrowRight size={16} />
+            <span>Start mock test</span>
+            <ArrowRight size={16} strokeWidth={1.5} />
           </Link>
         </div>
       </div>
 
-      {/* Stats Grid */}
+      {/* Stats Grid (numbers only) */}
       {loading ? (
         <div className="grid-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="card">
-              <div className="skeleton" style={{ height: '1rem', width: '50%', marginBottom: '0.5rem' }} />
-              <div className="skeleton" style={{ height: '2rem', width: '35%' }} />
+              <div className="skeleton" style={{ height: '14px', width: '55%', marginBottom: '12px' }} />
+              <div className="skeleton" style={{ height: '28px', width: '35%' }} />
             </div>
           ))}
         </div>
       ) : (
         <div className="grid-4">
-          <div className="card card-interactive">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Total Tests Attempted</span>
-              <span className="icon-badge" style={{ width: 32, height: 32, background: 'var(--subj-physics-soft)', color: 'var(--subj-physics)' }}>
-                <FileText size={15} />
-              </span>
-            </div>
-            <div className="tabular-nums" style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '0.45rem' }}>{totalTests}</div>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 400 }}>Tests attempted</div>
+            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 500, lineHeight: 1.1, marginTop: '8px' }}>{totalTests}</div>
           </div>
-          <div className="card card-interactive">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Best Score</span>
-              <span className="icon-badge" style={{ width: 32, height: 32, background: 'var(--subj-chemistry-soft)', color: 'var(--subj-chemistry)' }}>
-                <Award size={15} />
-              </span>
-            </div>
-            <div className="tabular-nums" style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '0.45rem' }}>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 400 }}>Best score</div>
+            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 500, lineHeight: 1.1, marginTop: '8px' }}>
               {totalTests > 0 ? bestScore : '—'}
             </div>
           </div>
-          <div className="card card-interactive">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Avg Score / Accuracy</span>
-              <span className="icon-badge" style={{ width: 32, height: 32, background: 'var(--subj-maths-soft)', color: 'var(--subj-maths)' }}>
-                <Target size={15} />
-              </span>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 400 }}>Average score</div>
+            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 500, lineHeight: 1.1, marginTop: '8px' }}>
+              {totalTests > 0 ? avgScore : '—'}
             </div>
-            <div className="tabular-nums" style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '0.45rem' }}>
-              {totalTests > 0 ? `${avgScore} (${avgAccuracy}%)` : '—'}
-            </div>
+            {totalTests > 0 && (
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                {avgAccuracy}% accuracy
+              </div>
+            )}
           </div>
-          <div className="card card-interactive">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>Questions Attempted</span>
-              <span className="icon-badge" style={{ width: 32, height: 32, background: 'var(--status-warning-bg)', color: 'var(--status-warning)' }}>
-                <CheckCircle2 size={15} />
-              </span>
-            </div>
-            <div className="tabular-nums" style={{ fontSize: '1.75rem', fontWeight: 800, marginTop: '0.45rem' }}>
+          <div className="card">
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 400 }}>Questions attempted</div>
+            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 500, lineHeight: 1.1, marginTop: '8px' }}>
               {totalQuestionsAttempted}
             </div>
           </div>
@@ -339,36 +323,33 @@ export const StudentDashboardPage: React.FC = () => {
       <div className="grid-3">
         {(
           [
-            { subj: 'Physics', color: 'var(--subj-physics)', soft: 'var(--subj-physics-soft)' },
-            { subj: 'Chemistry', color: 'var(--subj-chemistry)', soft: 'var(--subj-chemistry-soft)' },
-            { subj: 'Mathematics', color: 'var(--subj-maths)', soft: 'var(--subj-maths-soft)' },
+            { subj: 'Physics', color: 'var(--subj-physics)' },
+            { subj: 'Chemistry', color: 'var(--subj-chemistry)' },
+            { subj: 'Mathematics', color: 'var(--subj-maths)' },
           ] as const
-        ).map(({ subj, color, soft }) => {
+        ).map(({ subj, color }) => {
           const entry = subjectTotals[subj];
           const pct = entry && entry.max > 0 ? Math.max(0, Math.round((entry.score / entry.max) * 100)) : 0;
           return (
-            <div key={subj} className="card card-interactive">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
-                <h3 style={{ fontSize: '0.96rem', margin: 0 }}>{subj}</h3>
-                <span
-                  className="badge"
-                  style={{ backgroundColor: soft, color }}
-                >
+            <div key={subj} className="card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '0.94rem', fontWeight: 500, margin: 0 }}>{subj}</h3>
+                <span className="mono tabular-nums" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                   {entry ? `${pct}%` : 'No data'}
                 </span>
               </div>
-              <div style={{ height: 8, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginBottom: '0.5rem' }}>
+              <div style={{ height: 6, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginBottom: '8px' }}>
                 <div
                   style={{
                     height: '100%',
                     width: `${pct}%`,
                     backgroundColor: color,
                     borderRadius: 999,
-                    transition: 'width 320ms var(--ease-snappy)',
+                    transition: 'width 280ms var(--ease-standard)',
                   }}
                 />
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 {entry ? `${entry.score} / ${entry.max} cumulative marks` : 'Attempt a test to track progress'}
               </div>
             </div>

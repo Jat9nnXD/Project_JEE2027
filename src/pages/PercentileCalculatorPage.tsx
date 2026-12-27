@@ -157,33 +157,33 @@ export const PercentileCalculatorPage: React.FC = () => {
 
         {/* Instant Output Cards */}
         <div className="grid-3">
-          <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--subj-physics-soft)', border: '1px solid color-mix(in srgb, var(--subj-physics) 25%, transparent)' }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--subj-physics)' }}>Estimated Percentile</div>
-            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.2rem' }}>
+          <div style={{ padding: '16px', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 400, color: 'var(--text-muted)' }}>Estimated percentile</div>
+            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 500, color: 'var(--text-primary)', marginTop: '6px' }}>
               {estimate.point}%ile
             </div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-              Band: {estimate.band.pMin}–{estimate.band.pMax}%
+            <div className="mono tabular-nums" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+              Band {estimate.band.pMin}–{estimate.band.pMax}%
             </div>
           </div>
 
-          <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--subj-chemistry-soft)', border: '1px solid color-mix(in srgb, var(--subj-chemistry) 25%, transparent)' }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--subj-chemistry)' }}>Estimated AIR (approx.)</div>
-            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.2rem' }}>
+          <div style={{ padding: '16px', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 400, color: 'var(--text-muted)' }}>Estimated AIR (approx.)</div>
+            <div className="tabular-nums" style={{ fontSize: '1.85rem', fontWeight: 500, color: 'var(--text-primary)', marginTop: '6px' }}>
               ~{estimate.rankEst.toLocaleString('en-IN')}
             </div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-              Range: {estimate.band.rMin.toLocaleString('en-IN')} – {estimate.band.rMax.toLocaleString('en-IN')}
+            <div className="mono tabular-nums" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+              {estimate.band.rMin.toLocaleString('en-IN')} – {estimate.band.rMax.toLocaleString('en-IN')}
             </div>
           </div>
 
-          <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', background: 'var(--subj-maths-soft)', border: '1px solid color-mix(in srgb, var(--subj-maths) 25%, transparent)' }}>
-            <div style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--subj-maths)' }}>Likely Milestone</div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '0.45rem' }}>
+          <div style={{ padding: '16px', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 400, color: 'var(--text-muted)' }}>Likely milestone</div>
+            <div style={{ fontSize: '1.125rem', fontWeight: 500, color: 'var(--text-primary)', marginTop: '10px' }}>
               {estimate.band.tier}
             </div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-              Based on historical trends
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+              Historical trend reference
             </div>
           </div>
         </div>

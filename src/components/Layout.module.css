@@ -48,15 +48,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 800;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background-color: var(--text-primary);
+  color: var(--bg-page);
+  font-size: 0.78rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
-  box-shadow: 0 4px 12px -3px var(--accent-glow);
   flex-shrink: 0;
 }
 
@@ -171,53 +170,51 @@
 }
 
 .navSectionLabel {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.01em;
   color: var(--text-muted);
-  padding: 0.75rem 0.75rem 0.3rem;
+  padding: 20px 12px 6px;
   white-space: nowrap;
 }
 
 .navItem {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: var(--radius-sm);
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
   color: var(--text-secondary);
-  font-size: 0.89rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 400;
   text-decoration: none;
   transition:
-    transform 180ms var(--ease-fluid),
-    background-color 180ms var(--ease-standard),
-    color 180ms var(--ease-standard),
-    box-shadow 200ms var(--ease-fluid);
+    background-color 140ms var(--ease-standard),
+    color 140ms var(--ease-standard);
   white-space: nowrap;
 }
 
 .navItem:hover {
   background-color: var(--bg-muted);
   color: var(--text-primary);
-  transform: translate3d(3px, 0, 0);
   text-decoration: none;
 }
 
 .navItem:active {
-  transform: scale(0.98) translate3d(1px, 0, 0);
+  transform: scale(0.985);
 }
 
 .navItemActive {
-  background-color: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--accent-primary);
+  background-color: var(--bg-muted);
+  color: var(--text-primary);
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px var(--border-subtle);
 }
 
 .navItemActive:hover {
-  transform: none;
+  background-color: var(--bg-muted);
 }
 
 .navLabel {
