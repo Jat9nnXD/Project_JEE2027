@@ -114,7 +114,8 @@
 }
 
 @media (max-width: 640px) {
-  .searchLabel {
+  .searchLabel,
+  .installLabel {
     display: none;
   }
 }

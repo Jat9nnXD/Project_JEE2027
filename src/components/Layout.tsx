@@ -26,10 +26,13 @@ import {
   PanelLeftOpen,
   Search,
   RotateCcw,
+  MonitorDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
+import { useToast } from '../context/ToastContext';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 import { supabase } from '../lib/supabase';
 import styles from './Layout.module.css';
 
@@ -88,6 +91,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, profile, isAdmin, isConfigured, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { t, locale, setLocale } = useI18n();
+  const { showToast } = useToast();
+  const { canInstall, promptInstall } = usePwaInstall();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -312,6 +317,26 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           >
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
           </button>
+
+          {canInstall && (
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={async () => {
+                const result = await promptInstall();
+                if (result === 'accepted') {
+                  showToast('Easy Learns has been installed.', 'success');
+                } else if (result === 'ios') {
+                  showToast('Tap Share, then "Add to Home Screen" to install Easy Learns.', 'info');
+                }
+              }}
+              title="Install Easy Learns app"
+              aria-label="Install app"
+            >
+              <MonitorDown size={16} />
+              <span className={styles.installLabel}>Install</span>
+            </button>
+          )}
 
           {user ? (
             <>
