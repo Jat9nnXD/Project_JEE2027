@@ -11,5 +11,4 @@ Disallow: /results/
 Disallow: /profile
 Disallow: /settings
 
-# Replace with your deployed domain when submitting to Google Search Console
-Sitemap: https://your-domain.vercel.app/sitemap.xml
+Sitemap: https://easylearns.vercel.app/sitemap.xml
