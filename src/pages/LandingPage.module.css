@@ -1,17 +1,61 @@
 .landing {
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 72px;
   padding-bottom: 64px;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Editorial Scene Hero ---------- */
 .heroWrap {
-  padding-top: 72px;
-  padding-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+  padding-top: 64px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-page);
 }
 
-.heroGrid {
+.heroBgImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    var(--bg-page) 0%,
+    rgba(250, 247, 242, 0.92) 44%,
+    rgba(250, 247, 242, 0.25) 75%,
+    rgba(250, 247, 242, 0.1) 100%
+  );
+}
+
+[data-theme='dark'] .heroBgImg {
+  opacity: 0.22;
+}
+
+[data-theme='dark'] .heroScrim {
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.96) 0%,
+    rgba(15, 23, 42, 0.88) 48%,
+    rgba(15, 23, 42, 0.52) 100%
+  );
+}
+
+.heroInner {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 48px;
@@ -19,15 +63,22 @@
 }
 
 .heroKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--text-muted);
-  margin-bottom: 16px;
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-soft-border);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 20px;
 }
 
 .heroTitle {
-  font-size: clamp(2.25rem, 4.2vw, 3.5rem);
-  font-weight: 500;
+  font-size: clamp(2.25rem, 4.4vw, 3.6rem);
+  font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.06;
   margin: 0 0 16px 0;
@@ -55,7 +106,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   padding-top: 20px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--border-strong);
   max-width: 480px;
 }
 
@@ -67,7 +118,7 @@
 
 .statNum {
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
@@ -77,7 +128,7 @@
   color: var(--text-muted);
 }
 
-/* ---------- Interactive CBT Preview (the bright product moment) ---------- */
+/* ---------- Interactive CBT Preview (the product moment) ---------- */
 .previewCard {
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-strong);
@@ -105,6 +156,9 @@
 }
 
 .previewTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 28px;
   padding: 0 12px;
   font-size: 0.78rem;
@@ -112,7 +166,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: background-color 140ms var(--ease-standard), color 140ms var(--ease-standard);
 }
@@ -124,7 +178,14 @@
 .previewTabActive {
   background-color: var(--bg-surface-elevated);
   color: var(--text-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-sm);
+}
+
+.tabDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
 .previewTimer {
@@ -136,6 +197,9 @@
   font-weight: 500;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
+  background-color: var(--bg-muted);
+  padding: 4px 10px;
+  border-radius: 6px;
 }
 
 .previewBody {
@@ -174,7 +238,7 @@
   padding: 10px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-page);
   color: var(--text-primary);
   font-size: 0.875rem;
   text-align: left;
@@ -184,8 +248,8 @@
 }
 
 .previewOption:hover {
-  border-color: var(--border-strong);
-  background-color: var(--bg-muted);
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft);
 }
 
 .previewOptionLeft {
@@ -194,7 +258,6 @@
   gap: 10px;
 }
 
-/* Signature detail: hairline keycap option letters */
 .optKey {
   width: 24px;
   height: 24px;
@@ -284,23 +347,65 @@
 /* ---------- Section Headers ---------- */
 .sectionHeader {
   margin-bottom: 24px;
-  max-width: 560px;
+  max-width: 580px;
 }
 
 .sectionTitle {
-  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
-  font-weight: 500;
+  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0 0 8px 0;
 }
 
 .sectionSub {
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
   margin: 0;
 }
 
-/* ---------- Features (asymmetric calm grid) ---------- */
+/* ---------- Subject Color Strip ---------- */
+.subjectStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.subjectCard {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-top-width: 3px;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
+}
+
+.subjectCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+
+.subjectHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.subjectPill {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* ---------- Features ---------- */
 .featureGrid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -314,21 +419,28 @@
 .featureCard {
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  box-shadow: var(--shadow-sm);
 }
 
 .featureIcon {
-  color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: var(--accent-soft);
+  color: var(--accent-primary);
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .featureTitle {
   font-size: 1.05rem;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
   color: var(--text-primary);
 }
@@ -344,7 +456,7 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  height: 48px;
+  height: 52px;
   margin-top: auto;
   padding-top: 8px;
 }
@@ -352,11 +464,16 @@
 .miniBars span {
   flex: 1;
   border-radius: 4px 4px 2px 2px;
-  background-color: var(--bg-muted);
+  background-color: var(--accent-soft-border);
+}
+
+.miniBars span:nth-last-child(2) {
+  background-color: var(--subj-chemistry);
+  opacity: 0.65;
 }
 
 .miniBars span:last-child {
-  background-color: var(--subj-physics);
+  background-color: var(--accent-primary);
 }
 
 .metaChips {
@@ -373,8 +490,8 @@
   padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
-  color: var(--text-muted);
+  background-color: var(--bg-muted);
+  color: var(--text-secondary);
 }
 
 /* ---------- Four Practice Modes ---------- */
@@ -394,23 +511,27 @@
   background-color: var(--bg-surface-elevated);
   color: inherit;
   text-decoration: none;
-  transition: border-color 140ms var(--ease-standard), background-color 140ms var(--ease-standard);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms var(--ease-standard), transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
 }
 
 .modeCard:hover {
-  border-color: var(--border-strong);
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
   text-decoration: none;
 }
 
 .modeIndex {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 0.75rem;
-  color: var(--text-muted);
+  font-weight: 500;
+  color: var(--accent-text);
 }
 
 .modeCardTitle {
   font-size: 0.96rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -428,15 +549,15 @@
   gap: 4px;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--text-primary);
+  color: var(--accent-text);
   margin-top: 8px;
 }
 
 /* ---------- Bottom CTA ---------- */
 .bottomCta {
   border-radius: 16px;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--accent-soft-border);
+  background-color: var(--accent-soft);
   padding: 48px 32px;
   text-align: center;
   display: flex;
@@ -447,7 +568,7 @@
 
 .bottomCtaTitle {
   font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.025em;
   margin: 0;
   max-width: 560px;
@@ -474,9 +595,12 @@
 }
 
 @media (max-width: 960px) {
-  .heroGrid {
+  .heroInner {
     grid-template-columns: 1fr;
     gap: 36px;
+  }
+  .subjectStrip {
+    grid-template-columns: 1fr;
   }
   .span7, .span5, .span6 {
     grid-column: span 12;

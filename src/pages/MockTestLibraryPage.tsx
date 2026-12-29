@@ -172,8 +172,25 @@ export const MockTestLibraryPage: React.FC<MockTestLibraryPageProps> = ({
         <div className="grid-3">
           {filtered.map((test) => {
             const { active, completedCount, latestCompleted } = getTestAttemptInfo(test.id);
+            const catColor =
+              test.category === 'full_mock'
+                ? 'var(--subj-physics)'
+                : test.category === 'pyq_paper'
+                  ? 'var(--subj-chemistry)'
+                  : test.category === 'subject_practice'
+                    ? 'var(--subj-maths)'
+                    : 'var(--text-muted)';
             return (
-              <div key={test.id} className="card card-interactive" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                key={test.id}
+                className="card card-interactive"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.75rem',
+                  borderTop: `3px solid ${catColor}`,
+                }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                     <span className="badge badge-info" style={{ textTransform: 'capitalize' }}>

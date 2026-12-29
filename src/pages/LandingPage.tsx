@@ -9,14 +9,17 @@ import {
   ArrowRight,
   Clock,
   Play,
+  Calculator,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n';
 import { MathText } from '../components/MathText';
+import heroEditorial from '../assets/hero-editorial.jpg';
 import styles from './LandingPage.module.css';
 
 interface PreviewQuestion {
   key: 'Maths' | 'Physics' | 'Chem';
+  dotColor: string;
   questionNo: string;
   statement: string;
   options: Array<{ label: string; text: string }>;
@@ -27,6 +30,7 @@ interface PreviewQuestion {
 const PREVIEW_QUESTIONS: PreviewQuestion[] = [
   {
     key: 'Maths',
+    dotColor: 'var(--subj-maths)',
     questionNo: 'Question 12 · Single correct',
     statement: 'Evaluate the definite integral $I = \\int_0^1 x^2\\,dx$.',
     options: [
@@ -40,6 +44,7 @@ const PREVIEW_QUESTIONS: PreviewQuestion[] = [
   },
   {
     key: 'Physics',
+    dotColor: 'var(--subj-physics)',
     questionNo: 'Question 5 · Single correct',
     statement: 'A $2\\text{ kg}$ block slides down a smooth $30^\\circ$ incline ($g = 9.8\\text{ m/s}^2$). Find its acceleration',
     options: [
@@ -53,6 +58,7 @@ const PREVIEW_QUESTIONS: PreviewQuestion[] = [
   },
   {
     key: 'Chem',
+    dotColor: 'var(--subj-chemistry)',
     questionNo: 'Question 18 · Single correct',
     statement: 'What is the pH of a $10^{-3}\\text{ M}$ aqueous $\\text{HCl}$ solution at $25^\\circ\\text{C}$?',
     options: [
@@ -66,12 +72,39 @@ const PREVIEW_QUESTIONS: PreviewQuestion[] = [
   },
 ];
 
+const SUBJECT_TRACKS = [
+  {
+    name: 'Physics',
+    badge: '100 marks · 25 Qs',
+    desc: 'Mechanics, Electrostatics, Optics, and Modern Physics drills with KaTeX derivations.',
+    color: 'var(--subj-physics)',
+    bg: 'var(--subj-physics-bg)',
+    to: '/practice/subject',
+  },
+  {
+    name: 'Chemistry',
+    badge: '100 marks · 25 Qs',
+    desc: 'Physical numericals, Organic mechanisms, and Inorganic NCERT-aligned practice.',
+    color: 'var(--subj-chemistry)',
+    bg: 'var(--subj-chemistry-bg)',
+    to: '/practice/subject',
+  },
+  {
+    name: 'Mathematics',
+    badge: '100 marks · 25 Qs',
+    desc: 'Calculus, Coordinate Geometry, Algebra, and Matrices timed for exam speed.',
+    color: 'var(--subj-maths)',
+    bg: 'var(--subj-maths-bg)',
+    to: '/practice/subject',
+  },
+];
+
 const SPARK_HEIGHTS = [32, 48, 40, 64, 56, 76, 92];
 
 export const LandingPage: React.FC = () => {
   const { user } = useAuth();
   const { t } = useI18n();
-  const [activeKey, setActiveKey] = useState<PreviewQuestion['key']>('Maths');
+  const [activeKey, setActiveKey] = useState<PreviewQuestion['key']>('Physics');
   const [selectedMap, setSelectedMap] = useState<Record<string, string>>({});
 
   const activeQ = PREVIEW_QUESTIONS.find((q) => q.key === activeKey) ?? PREVIEW_QUESTIONS[0];
@@ -80,9 +113,17 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className={styles.landing}>
-      {/* Hero */}
+      {/* Editorial Scene Hero */}
       <section className={styles.heroWrap}>
-        <div className={`container ${styles.heroGrid}`}>
+        <img
+          src={heroEditorial}
+          alt=""
+          aria-hidden="true"
+          className={styles.heroBgImg}
+        />
+        <div className={styles.heroScrim} aria-hidden="true" />
+
+        <div className={`container ${styles.heroInner}`}>
           <div>
             <div className={styles.heroKicker}>JEE Main Paper 1 · Free CBT platform</div>
 
@@ -94,11 +135,19 @@ export const LandingPage: React.FC = () => {
             </p>
 
             <div className={styles.ctaRow}>
-              <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary" style={{ height: 44, padding: '0 20px' }}>
+              <Link
+                to={user ? '/dashboard' : '/register'}
+                className="btn btn-primary"
+                style={{ height: 44, padding: '0 20px' }}
+              >
                 <span>{user ? 'Go to dashboard' : 'Start practicing'}</span>
                 <ArrowRight size={16} strokeWidth={1.5} />
               </Link>
-              <Link to="/demo" className="btn btn-secondary" style={{ height: 44, padding: '0 20px' }}>
+              <Link
+                to="/demo"
+                className="btn btn-secondary"
+                style={{ height: 44, padding: '0 20px' }}
+              >
                 <Play size={15} strokeWidth={1.5} />
                 <span>Try live demo</span>
               </Link>
@@ -139,6 +188,11 @@ export const LandingPage: React.FC = () => {
                       activeKey === pq.key ? styles.previewTabActive : ''
                     }`}
                   >
+                    <span
+                      className={styles.tabDot}
+                      style={{ backgroundColor: pq.dotColor }}
+                      aria-hidden="true"
+                    />
                     {pq.key}
                   </button>
                 ))}
@@ -214,6 +268,53 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Color-Coded Subject Tracks */}
+      <section className="container">
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Three subjects, one clear desk</h2>
+          <p className={styles.sectionSub}>
+            Every subject carries its own color across mocks, drills, and analytics so you spot strengths in a glance.
+          </p>
+        </div>
+
+        <div className={styles.subjectStrip}>
+          {SUBJECT_TRACKS.map((sub) => (
+            <Link
+              key={sub.name}
+              to={sub.to}
+              className={styles.subjectCard}
+              style={{ borderTopColor: sub.color }}
+            >
+              <div className={styles.subjectHeader}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>{sub.name}</h3>
+                <span
+                  className={styles.subjectPill}
+                  style={{ backgroundColor: sub.bg, color: sub.color }}
+                >
+                  {sub.badge}
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                {sub.desc}
+              </p>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '0.8125rem',
+                  fontWeight: 500,
+                  color: sub.color,
+                  marginTop: 4,
+                }}
+              >
+                Practice {sub.name} <ArrowRight size={14} strokeWidth={1.5} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Core Features */}
       <section className="container">
         <div className={styles.sectionHeader}>
@@ -241,7 +342,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className={`${styles.featureCard} ${styles.span5}`}>
-            <span className={styles.featureIcon}>
+            <span className={styles.featureIcon} style={{ backgroundColor: 'var(--subj-chemistry-bg)', color: 'var(--subj-chemistry)' }}>
               <Monitor size={18} strokeWidth={1.5} />
             </span>
             <h3 className={styles.featureTitle}>NTA-style CBT terminal</h3>
@@ -257,7 +358,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className={`${styles.featureCard} ${styles.span6}`}>
-            <span className={styles.featureIcon}>
+            <span className={styles.featureIcon} style={{ backgroundColor: 'var(--subj-maths-bg)', color: 'var(--subj-maths)' }}>
               <ShieldCheck size={18} strokeWidth={1.5} />
             </span>
             <h3 className={styles.featureTitle}>Row-level security and immutable audit log</h3>
@@ -269,13 +370,18 @@ export const LandingPage: React.FC = () => {
 
           <div className={`${styles.featureCard} ${styles.span6}`}>
             <span className={styles.featureIcon}>
-              <CheckCircle2 size={18} strokeWidth={1.5} />
+              <Calculator size={18} strokeWidth={1.5} />
             </span>
-            <h3 className={styles.featureTitle}>Verified PYQs with clear sources</h3>
+            <h3 className={styles.featureTitle}>Score vs percentile estimator</h3>
             <p className={styles.featureDesc}>
-              Each previous-year question records its exam year, session, shift, and verification
-              status, rendered with KaTeX math across Physics, Chemistry, and Mathematics.
+              Check your expected JEE Main percentile band and approximate AIR from any score out
+              of 300 with shift difficulty adjustment — free and no login required.
             </p>
+            <div>
+              <Link to="/percentile-calculator" className="btn btn-outline btn-sm">
+                Open calculator <ArrowRight size={14} strokeWidth={1.5} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -229,36 +229,39 @@ p {
 }
 
 .btn-primary {
-  background-color: var(--text-primary);
-  color: var(--bg-page);
-  border-color: var(--text-primary);
+  background-color: var(--accent-primary);
+  color: var(--accent-on);
+  border-color: var(--accent-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled) {
-  opacity: 0.9;
+  background-color: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
   text-decoration: none;
 }
 
 .btn-outline {
-  background-color: transparent;
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--accent-text);
+  border-color: var(--accent-soft-border);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background-color: var(--bg-muted);
-  border-color: var(--border-strong);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-primary);
   text-decoration: none;
 }
 
 .btn-secondary {
-  background-color: var(--bg-muted);
+  background-color: var(--bg-surface);
   color: var(--text-primary);
-  border-color: var(--border-subtle);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-muted);
   border-color: var(--border-strong);
   text-decoration: none;
 }

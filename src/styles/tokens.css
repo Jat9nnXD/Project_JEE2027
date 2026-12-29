@@ -2,60 +2,64 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Graphite light neutral ramp */
-  --bg-page: #FAFAFA;
+  /* Warm sunlit paper neutral ramp */
+  --bg-page: #FAF7F2;
   --bg-surface: #FFFFFF;
   --bg-surface-elevated: #FFFFFF;
-  --bg-muted: #F4F4F5;
-  --border-subtle: rgba(23, 23, 23, 0.08);
-  --border-strong: rgba(23, 23, 23, 0.14);
+  --bg-muted: #F2EEE6;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
 
-  --text-primary: #171717;
-  --text-secondary: #525252;
-  --text-muted: #6E6E73;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
 
-  /* Single restrained accent */
-  --accent-primary: #1D4ED8;
-  --accent-primary-hover: #1E40AF;
+  /* Brand accent: Classic Cobalt Blueprint Ink */
+  --accent-primary: #2563EB;
+  --accent-primary-hover: #1D4ED8;
   --accent-on: #FFFFFF;
-  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-soft: #EFF6FF;
+  --accent-soft-border: #BFDBFE;
   --accent-text: #1D4ED8;
 
-  /* Data-only subject hues (charts & progress bars) */
+  /* Subject Identity Hues */
   --subj-physics: #2563EB;
-  --subj-chemistry: #16A34A;
-  --subj-maths: #7C3AED;
+  --subj-physics-bg: #EFF6FF;
+  --subj-chemistry: #059669;
+  --subj-chemistry-bg: #ECFDF5;
+  --subj-maths: #D97706;
+  --subj-maths-bg: #FFFBEB;
 
-  /* Toned semantic colors */
-  --status-success: #16A34A;
-  --status-success-bg: rgba(22, 163, 74, 0.09);
+  /* Semantic Status Colors */
+  --status-success: #059669;
+  --status-success-bg: #ECFDF5;
   --status-danger: #DC2626;
-  --status-danger-bg: rgba(220, 38, 38, 0.09);
-  --status-warning: #B45309;
-  --status-warning-bg: rgba(180, 83, 9, 0.09);
-  --status-info: #525252;
-  --status-info-bg: #F4F4F5;
+  --status-danger-bg: #FEF2F2;
+  --status-warning: #D97706;
+  --status-warning-bg: #FFFBEB;
+  --status-info: #2563EB;
+  --status-info-bg: #EFF6FF;
 
   /* NTA CBT Palette Colors */
-  --cbt-not-visited-bg: #E4E4E7;
-  --cbt-not-visited-text: #3F3F46;
-  --cbt-not-answered-bg: #C2410C;
+  --cbt-not-visited-bg: #E2E8F0;
+  --cbt-not-visited-text: #334155;
+  --cbt-not-answered-bg: #EA580C;
   --cbt-not-answered-text: #FFFFFF;
-  --cbt-answered-bg: #15803D;
+  --cbt-answered-bg: #16A34A;
   --cbt-answered-text: #FFFFFF;
-  --cbt-marked-bg: #6D28D9;
+  --cbt-marked-bg: #7C3AED;
   --cbt-marked-text: #FFFFFF;
 
-  /* Neutral light shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.06);
+  /* Soft daylight shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 14px 34px rgba(15, 23, 42, 0.1);
 
-  /* Spacing-consistent radii */
+  /* Radii on clean scale */
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-card: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-card: 14px;
 
   /* Single disciplined easing curve */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
@@ -64,7 +68,7 @@
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-instant: 120ms;
   --dur-fast: 160ms;
-  --dur-normal: 200ms;
+  --dur-normal: 220ms;
   --dur-slow: 320ms;
   --dur-fluid: 400ms;
 }
@@ -72,52 +76,55 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Graphite dark neutral ramp */
-  --bg-page: #141415;
-  --bg-surface: #0F0F10;
-  --bg-surface-elevated: #19191B;
-  --bg-muted: #232325;
-  --border-subtle: rgba(237, 237, 237, 0.08);
-  --border-strong: rgba(237, 237, 237, 0.14);
+  /* Rich deep slate-ink neutral ramp (warm, not dead flat black) */
+  --bg-page: #0F172A;
+  --bg-surface: #0B1120;
+  --bg-surface-elevated: #162032;
+  --bg-muted: #1E293B;
+  --border-subtle: rgba(241, 245, 249, 0.09);
+  --border-strong: rgba(241, 245, 249, 0.16);
 
-  --text-primary: #EDEDED;
-  --text-secondary: #A1A1A6;
-  --text-muted: #85858B;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
 
-  /* Off-white primary chrome on dark; blue accent reserved for focus/data */
+  /* Brand accent: Crisp Sky Cobalt */
   --accent-primary: #3B82F6;
   --accent-primary-hover: #60A5FA;
   --accent-on: #FFFFFF;
-  --accent-soft: rgba(237, 237, 237, 0.08);
-  --accent-text: #EDEDED;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-soft-border: rgba(59, 130, 246, 0.35);
+  --accent-text: #93C5FD;
 
-  /* Data-only subject hues */
-  --subj-physics: #5B9BF8;
-  --subj-chemistry: #4CC38A;
-  --subj-maths: #A78BFA;
+  /* Subject Identity Hues */
+  --subj-physics: #60A5FA;
+  --subj-physics-bg: rgba(59, 130, 246, 0.15);
+  --subj-chemistry: #34D399;
+  --subj-chemistry-bg: rgba(16, 185, 129, 0.15);
+  --subj-maths: #FBBF24;
+  --subj-maths-bg: rgba(245, 158, 11, 0.15);
 
-  /* Toned semantic colors */
-  --status-success: #4CC38A;
-  --status-success-bg: rgba(76, 195, 138, 0.12);
-  --status-danger: #E5484D;
-  --status-danger-bg: rgba(229, 72, 77, 0.12);
-  --status-warning: #E5A040;
-  --status-warning-bg: rgba(229, 160, 64, 0.12);
-  --status-info: #A1A1A6;
-  --status-info-bg: rgba(237, 237, 237, 0.07);
+  /* Semantic Status Colors */
+  --status-success: #34D399;
+  --status-success-bg: rgba(16, 185, 129, 0.15);
+  --status-danger: #F87171;
+  --status-danger-bg: rgba(239, 68, 68, 0.15);
+  --status-warning: #FBBF24;
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
+  --status-info: #60A5FA;
+  --status-info-bg: rgba(59, 130, 246, 0.15);
 
   /* NTA CBT Palette Colors */
-  --cbt-not-visited-bg: #2A2A2D;
-  --cbt-not-visited-text: #EDEDED;
-  --cbt-not-answered-bg: #C2410C;
+  --cbt-not-visited-bg: #334155;
+  --cbt-not-visited-text: #F8FAFC;
+  --cbt-not-answered-bg: #EA580C;
   --cbt-not-answered-text: #FFFFFF;
-  --cbt-answered-bg: #15803D;
+  --cbt-answered-bg: #16A34A;
   --cbt-answered-text: #FFFFFF;
-  --cbt-marked-bg: #6D28D9;
+  --cbt-marked-bg: #7C3AED;
   --cbt-marked-text: #FFFFFF;
 
-  /* Dark depth comes from surface steps + hairlines, not shadows */
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 6px 18px rgba(2, 6, 23, 0.4);
+  --shadow-lg: 0 16px 36px rgba(2, 6, 23, 0.55);
 }

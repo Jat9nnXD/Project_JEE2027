@@ -142,14 +142,13 @@ export const StudentDashboardPage: React.FC = () => {
                   width: 44,
                   height: 44,
                   borderRadius: '50%',
-                  backgroundColor: 'var(--bg-muted)',
-                  border: '1px solid var(--border-strong)',
-                  color: 'var(--text-primary)',
+                  backgroundColor: 'var(--accent-primary)',
+                  color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '0.95rem',
-                  fontWeight: 500,
+                  fontWeight: 600,
                 }}
               >
                 {initials}
@@ -323,22 +322,32 @@ export const StudentDashboardPage: React.FC = () => {
       <div className="grid-3">
         {(
           [
-            { subj: 'Physics', color: 'var(--subj-physics)' },
-            { subj: 'Chemistry', color: 'var(--subj-chemistry)' },
-            { subj: 'Mathematics', color: 'var(--subj-maths)' },
+            { subj: 'Physics', color: 'var(--subj-physics)', bg: 'var(--subj-physics-bg)' },
+            { subj: 'Chemistry', color: 'var(--subj-chemistry)', bg: 'var(--subj-chemistry-bg)' },
+            { subj: 'Mathematics', color: 'var(--subj-maths)', bg: 'var(--subj-maths-bg)' },
           ] as const
-        ).map(({ subj, color }) => {
+        ).map(({ subj, color, bg }) => {
           const entry = subjectTotals[subj];
           const pct = entry && entry.max > 0 ? Math.max(0, Math.round((entry.score / entry.max) * 100)) : 0;
           return (
-            <div key={subj} className="card">
+            <div key={subj} className="card" style={{ borderTop: `3px solid ${color}` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <h3 style={{ fontSize: '0.94rem', fontWeight: 500, margin: 0 }}>{subj}</h3>
-                <span className="mono tabular-nums" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 600, margin: 0 }}>{subj}</h3>
+                <span
+                  className="mono tabular-nums"
+                  style={{
+                    fontSize: '0.74rem',
+                    fontWeight: 500,
+                    padding: '2px 8px',
+                    borderRadius: 999,
+                    backgroundColor: bg,
+                    color,
+                  }}
+                >
                   {entry ? `${pct}%` : 'No data'}
                 </span>
               </div>
-              <div style={{ height: 6, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginBottom: '8px' }}>
+              <div style={{ height: 8, borderRadius: 999, backgroundColor: 'var(--bg-muted)', overflow: 'hidden', marginBottom: '8px' }}>
                 <div
                   style={{
                     height: '100%',
