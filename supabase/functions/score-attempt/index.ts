@@ -8,6 +8,32 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:4173',
 ];
 
+const RATE_LIMIT_MAX = 20;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const MAX_TRACKED_USERS = 2_000;
+const userHits = new Map<string, number[]>();
+
+function checkRateLimit(userId: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (userHits.get(userId) ?? []).filter((ts) => ts > cutoff);
+
+  if (recent.length >= RATE_LIMIT_MAX) {
+    const oldest = recent[0];
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    userHits.set(userId, recent);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  if (userHits.size >= MAX_TRACKED_USERS) {
+    const firstKey = userHits.keys().next().value;
+    if (firstKey !== undefined) userHits.delete(firstKey);
+  }
+  userHits.set(userId, recent);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 function getAllowedOrigins(): string[] {
   const configured = Deno.env.get('ALLOWED_ORIGINS');
   if (!configured) return DEFAULT_ALLOWED_ORIGINS;
@@ -70,6 +96,18 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: 'Invalid or expired session' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const limit = checkRateLimit(user.id);
+    if (!limit.allowed) {
+      return new Response(JSON.stringify({ error: 'Too many requests. Please try again shortly.' }), {
+        status: 429,
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+          'Retry-After': String(limit.retryAfterSec),
+        },
       });
     }
 
