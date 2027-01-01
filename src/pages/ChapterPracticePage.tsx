@@ -523,7 +523,7 @@ export const ChapterPracticePage: React.FC = () => {
     });
 
     setView('results');
-    showToast('Practice session evaluated and saved!', 'success');
+    showToast('Practice session evaluated and saved.', 'success');
   };
 
   const handleRetryIncorrect = () => {
@@ -533,7 +533,7 @@ export const ChapterPracticePage: React.FC = () => {
     );
     const retryQs = sessionQuestions.filter((q) => wrongIds.has(q.id));
     if (retryQs.length === 0) {
-      showToast('No incorrect questions to retry!', 'info');
+      showToast('No incorrect questions to retry.', 'info');
       return;
     }
     startSession(retryQs);
@@ -1027,7 +1027,7 @@ export const ChapterPracticePage: React.FC = () => {
             <div className={`alert ${instant.is_correct ? 'alert-info' : 'alert-danger'}`} style={{ flexDirection: 'column', gap: '0.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600 }}>
                 {instant.is_correct ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
-                <span>{instant.is_dropped ? 'Question Dropped' : instant.is_correct ? 'Correct Answer!' : 'Incorrect Answer'}</span>
+                <span>{instant.is_dropped ? 'Question Dropped' : instant.is_correct ? 'Correct' : 'Incorrect Answer'}</span>
               </div>
               <div>
                 <strong>Correct Answer: </strong>

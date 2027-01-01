@@ -626,7 +626,7 @@ export const ExamResultsPage: React.FC = () => {
               <div key={s.name} className={styles.subjectCard}>
                 <div className={styles.subjectCardTop}>
                   <strong style={{ fontSize: '0.96rem' }}>{s.name}</strong>
-                  <span className="tabular-nums" style={{ fontWeight: 700 }}>
+                  <span className="tabular-nums" style={{ fontWeight: 600 }}>
                     {s.score}
                     <span style={{ color: 'var(--text-muted)', fontWeight: 400, fontSize: '0.82rem' }}>
                       {' '}

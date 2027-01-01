@@ -828,7 +828,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 type="text"
                 autoFocus
                 className="form-input"
-                placeholder="Search pages, chapters, or mock tests..."
+                placeholder="Search pages, chapters, or tests"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{ border: 'none', padding: '0.2rem 0', backgroundColor: 'transparent', outline: 'none', boxShadow: 'none' }}

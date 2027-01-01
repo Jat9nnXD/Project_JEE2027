@@ -64,7 +64,7 @@ export const ExamReadinessPanel: React.FC<ExamReadinessPanelProps> = ({ report }
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <div className="tabular-nums" style={{ fontSize: '2.4rem', fontWeight: 700, lineHeight: 1, color: 'var(--accent-primary)' }}>
+            <div className="tabular-nums" style={{ fontSize: '2.4rem', fontWeight: 600, lineHeight: 1, color: 'var(--accent-primary)' }}>
               {report.overallScore !== null ? `${report.overallScore}` : '—'}
               {report.overallScore !== null && (
                 <span style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--text-muted)' }}> / 100</span>
@@ -196,7 +196,7 @@ export const ExamReadinessPanel: React.FC<ExamReadinessPanelProps> = ({ report }
                 <span className={`badge badge-${d.difficulty}`} style={{ textTransform: 'capitalize' }}>
                   {d.difficulty}
                 </span>
-                <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 700, marginTop: '0.35rem' }}>
+                <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 600, marginTop: '0.35rem' }}>
                   {d.accuracy !== null ? `${d.accuracy}%` : '—'}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -238,7 +238,7 @@ export const ExamReadinessPanel: React.FC<ExamReadinessPanelProps> = ({ report }
             </div>
             {report.recommendedNextChapter ? (
               <div>
-                <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
+                <div style={{ fontWeight: 600, fontSize: '1.05rem' }}>
                   {report.recommendedNextChapter.chapterName}
                 </div>
                 <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>

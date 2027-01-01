@@ -84,7 +84,7 @@ export const LeaderboardPage: React.FC = () => {
             <Trophy size={16} style={{ color: 'var(--accent-primary)' }} />
             <span>Personal Best Score</span>
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, marginTop: '0.35rem' }}>
             {loading ? '...' : bestScore}
           </div>
         </div>
@@ -93,7 +93,7 @@ export const LeaderboardPage: React.FC = () => {
             <Award size={16} style={{ color: 'var(--accent-primary)' }} />
             <span>Average Score</span>
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, marginTop: '0.35rem' }}>
             {loading ? '...' : avgScore}
           </div>
         </div>
@@ -102,7 +102,7 @@ export const LeaderboardPage: React.FC = () => {
             <Target size={16} style={{ color: 'var(--accent-primary)' }} />
             <span>Best Accuracy</span>
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, marginTop: '0.35rem' }}>
             {loading ? '...' : `${bestAccuracy}%`}
           </div>
         </div>

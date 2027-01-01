@@ -228,15 +228,15 @@ export const PerformanceAnalysisPage: React.FC = () => {
           <div className="grid-3">
             <div className="card">
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Evaluated Attempts</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>{results.length}</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>{results.length}</div>
             </div>
             <div className="card">
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Avg Time / Attempted Question</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>{avgTimePerQ}s</div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>{avgTimePerQ}s</div>
             </div>
             <div className="card">
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Latest Accuracy</div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>
                 {results[results.length - 1].accuracy_percent}%
               </div>
             </div>
@@ -257,7 +257,7 @@ export const PerformanceAnalysisPage: React.FC = () => {
                       <span className={`badge badge-${diff}`} style={{ textTransform: 'capitalize' }}>{diff}</span>
                       <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{att} Attempted</span>
                     </div>
-                    <div style={{ fontSize: '1.3rem', fontWeight: 700 }}>
+                    <div style={{ fontSize: '1.3rem', fontWeight: 600 }}>
                       {acc !== null ? `${acc}%` : '—'}
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>

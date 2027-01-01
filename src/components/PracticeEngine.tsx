@@ -299,7 +299,7 @@ export const PracticeEngine: React.FC<PracticeEngineProps> = ({
               {evaluation.is_dropped
                 ? 'This question was dropped in the official key.'
                 : evaluation.is_correct
-                ? 'Correct Answer!'
+                ? 'Correct'
                 : 'Incorrect Answer'}
             </span>
           </div>

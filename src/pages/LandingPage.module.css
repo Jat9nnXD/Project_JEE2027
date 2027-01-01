@@ -1,7 +1,7 @@
 .landing {
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: 64px;
   padding-bottom: 64px;
 }
 
@@ -9,7 +9,7 @@
 .heroWrap {
   position: relative;
   overflow: hidden;
-  padding-top: 64px;
+  padding-top: 56px;
   padding-bottom: 48px;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-page);
@@ -34,22 +34,22 @@
   background: linear-gradient(
     90deg,
     var(--bg-page) 0%,
-    rgba(250, 247, 242, 0.92) 44%,
-    rgba(250, 247, 242, 0.25) 75%,
-    rgba(250, 247, 242, 0.1) 100%
+    color-mix(in srgb, var(--bg-page) 92%, transparent) 44%,
+    color-mix(in srgb, var(--bg-page) 25%, transparent) 75%,
+    color-mix(in srgb, var(--bg-page) 10%, transparent) 100%
   );
 }
 
 [data-theme='dark'] .heroBgImg {
-  opacity: 0.22;
+  opacity: 0.2;
 }
 
 [data-theme='dark'] .heroScrim {
   background: linear-gradient(
     90deg,
-    rgba(15, 23, 42, 0.96) 0%,
-    rgba(15, 23, 42, 0.88) 48%,
-    rgba(15, 23, 42, 0.52) 100%
+    color-mix(in srgb, var(--bg-page) 96%, transparent) 0%,
+    color-mix(in srgb, var(--bg-page) 88%, transparent) 48%,
+    color-mix(in srgb, var(--bg-page) 52%, transparent) 100%
   );
 }
 
@@ -72,13 +72,13 @@
   background-color: var(--accent-soft);
   border: 1px solid var(--accent-soft-border);
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 6px;
   margin-bottom: 20px;
 }
 
 .heroTitle {
-  font-size: clamp(2.25rem, 4.4vw, 3.6rem);
-  font-weight: 600;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.06;
   margin: 0 0 16px 0;
@@ -382,12 +382,12 @@
   box-shadow: var(--shadow-sm);
   text-decoration: none;
   color: inherit;
-  transition: transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
+  transition: background-color 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
 }
 
 .subjectCard:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface);
   text-decoration: none;
 }
 
@@ -395,14 +395,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .subjectPill {
   font-size: 0.75rem;
   font-weight: 500;
-  padding: 3px 10px;
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: 6px;
 }
 
 /* ---------- Features ---------- */
@@ -512,13 +513,12 @@
   color: inherit;
   text-decoration: none;
   box-shadow: var(--shadow-sm);
-  transition: border-color 160ms var(--ease-standard), transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard);
+  transition: border-color 160ms var(--ease-standard), background-color 160ms var(--ease-standard);
 }
 
 .modeCard:hover {
   border-color: var(--accent-primary);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background-color: var(--bg-surface);
   text-decoration: none;
 }
 
@@ -568,7 +568,7 @@
 
 .bottomCtaTitle {
   font-size: clamp(1.5rem, 2.8vw, 2rem);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.025em;
   margin: 0;
   max-width: 560px;
@@ -595,12 +595,28 @@
 }
 
 @media (max-width: 960px) {
+  .landing {
+    gap: 48px;
+    padding-bottom: 48px;
+  }
+  .heroScrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg-page) 94%, transparent) 0%,
+      color-mix(in srgb, var(--bg-page) 86%, transparent) 55%,
+      color-mix(in srgb, var(--bg-page) 68%, transparent) 100%
+    );
+  }
   .heroInner {
-    grid-template-columns: 1fr;
-    gap: 36px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .heroLead,
+  .statsStrip {
+    max-width: 100%;
   }
   .subjectStrip {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .span7, .span5, .span6 {
     grid-column: span 12;
@@ -611,8 +627,25 @@
 }
 
 @media (max-width: 560px) {
+  .landing {
+    gap: 40px;
+  }
   .heroWrap {
-    padding-top: 40px;
+    padding-top: 36px;
+    padding-bottom: 32px;
+  }
+  .previewHeader,
+  .previewFooter {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+  }
+  .previewBody {
+    padding: 16px;
+  }
+  .previewTabs {
+    max-width: 100%;
+    overflow-x: auto;
   }
   .statsStrip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -620,5 +653,17 @@
   }
   .modesGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .bottomCta {
+    padding: 32px 20px;
+  }
+  .featureCard {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 400px) {
+  .ctaRow :global(.btn) {
+    width: 100%;
   }
 }

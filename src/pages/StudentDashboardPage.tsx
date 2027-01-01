@@ -447,13 +447,13 @@ export const StudentDashboardPage: React.FC = () => {
       {totalTests === 0 && !loading ? (
         <div className="card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
           <TrendingUp size={32} color="var(--text-muted)" style={{ marginBottom: '0.75rem' }} />
-          <h3>No Examination Attempts Yet</h3>
+          <h3 style={{ fontWeight: 500 }}>No examination attempts yet</h3>
           <p style={{ maxWidth: '480px', margin: '0 auto 1.25rem' }}>
-            Complete your first mock test or previous-year paper to unlock score progression,
+            Complete your first mock test or previous-year paper to see score progression,
             subject-wise breakdowns, and accuracy trends.
           </p>
           <Link to="/tests" className="btn btn-primary">
-            Browse Mock Tests
+            Browse mock tests
           </Link>
         </div>
       ) : (

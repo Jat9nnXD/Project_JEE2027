@@ -1,40 +1,38 @@
 .shell {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--bg-page);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  height: 58px;
-  background-color: color-mix(in srgb, var(--bg-surface-elevated) 84%, transparent);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  height: 56px;
+  background-color: var(--bg-surface-elevated);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1rem;
-  gap: 0.75rem;
+  padding: 0 16px;
+  gap: 12px;
 }
 
 .topbarLeft {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   min-width: 0;
 }
 
 .brandLink {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  font-size: 1.08rem;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 1.05rem;
   color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
@@ -50,7 +48,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 6px;
   background-color: var(--accent-primary);
   color: #ffffff;
   font-size: 0.78rem;
@@ -62,7 +60,7 @@
 .topbarRight {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -131,18 +129,18 @@
 
 .sidebar {
   position: sticky;
-  top: 58px;
+  top: 56px;
   align-self: flex-start;
-  height: calc(100vh - 58px);
+  height: calc(100dvh - 56px);
   overflow-y: auto;
   width: 244px;
   flex-shrink: 0;
   background-color: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
-  padding: 0.85rem 0.75rem;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 2px;
   overscroll-behavior: contain;
   contain: layout style;
   transition: width 280ms var(--ease-fluid), padding 280ms var(--ease-fluid);
@@ -150,7 +148,7 @@
 
 .sidebarCollapsed {
   width: 68px;
-  padding: 0.85rem 0.5rem;
+  padding: 12px 8px;
 }
 
 .sidebarCollapsed .navSectionLabel,
@@ -161,12 +159,12 @@
 
 .sidebarCollapsed .navItem {
   justify-content: center;
-  padding: 0.6rem;
+  padding: 0 8px;
 }
 
 .sidebarCollapsed .sidebarFooter {
   justify-content: center;
-  padding: 0.6rem 0.25rem;
+  padding: 8px 4px;
 }
 
 .navSectionLabel {
@@ -183,7 +181,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
   border-radius: 8px;
   color: var(--text-secondary);
@@ -225,11 +223,11 @@
 
 .sidebarFooter {
   margin-top: auto;
-  padding: 0.75rem;
+  padding: 12px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 8px;
   font-size: 0.8rem;
   color: var(--text-muted);
 }
@@ -240,7 +238,7 @@
   border-radius: 999px;
   background-color: var(--accent-soft);
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.78rem;
   display: inline-flex;
   align-items: center;
@@ -252,7 +250,10 @@
 .mainContent {
   flex: 1;
   min-width: 0;
-  padding: 1.5rem;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
 }
 
 .desktopCollapseBtn {
@@ -328,9 +329,10 @@
 
 .dropdownMenu {
   position: absolute;
-  top: calc(100% + 0.45rem);
+  top: calc(100% + 8px);
   right: 0;
   width: 240px;
+  max-width: calc(100vw - 16px);
   background-color: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -346,7 +348,7 @@
 }
 
 .dropdownHeader {
-  padding: 0.7rem 0.9rem;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-size: 0.82rem;
 }
@@ -354,9 +356,9 @@
 .dropdownItem {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 8px;
   width: 100%;
-  padding: 0.6rem 0.9rem;
+  padding: 10px 16px;
   border: 0;
   background: transparent;
   color: var(--text-primary);
@@ -364,7 +366,7 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard), transform 160ms var(--ease-fluid);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 
 .dropdownItem:hover {
@@ -377,18 +379,19 @@
   background-color: var(--border-subtle);
 }
 
-/* Streak pill & popover */
+/* Streak control & popover */
 .streakBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.58rem;
-  border-radius: 999px;
+  gap: 4px;
+  padding: 4px 10px;
+  height: 32px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
@@ -423,13 +426,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 0.9rem;
-  gap: 0.75rem;
+  padding: 12px 16px;
+  gap: 12px;
 }
 
 .streakCount {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -438,14 +441,14 @@
 .streakSub {
   font-size: 0.76rem;
   color: var(--text-muted);
-  margin-top: 0.18rem;
+  margin-top: 4px;
 }
 
 .streakBadge {
   font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.22rem 0.52rem;
-  border-radius: 999px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 6px;
   background-color: var(--status-success-bg);
   color: var(--status-success);
   white-space: nowrap;
@@ -590,13 +593,14 @@
 
   .sidebar {
     position: fixed;
-    top: 58px;
+    top: 56px;
     left: 0;
     bottom: 0;
+    height: calc(100dvh - 56px);
     z-index: 50;
-    width: 256px;
+    width: min(264px, 85vw);
     transform: translate3d(-100%, 0, 0);
-    transition: transform 320ms var(--ease-fluid);
+    transition: transform 280ms var(--ease-fluid);
     will-change: transform;
     box-shadow: var(--shadow-lg);
     overflow-y: auto;
@@ -609,18 +613,16 @@
   .drawerBackdrop {
     display: block;
     position: fixed;
-    top: 58px;
+    top: 56px;
     inset-inline: 0;
     bottom: 0;
     background-color: rgba(11, 14, 20, 0.52);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     z-index: 45;
     animation: fadeIn var(--dur-normal) var(--ease-fluid) both;
   }
 
   .mainContent {
-    padding: 1rem;
+    padding: 16px;
   }
 }
 
@@ -630,7 +632,7 @@
   }
 
   .mainContentWithBottomNav {
-    padding-bottom: 5.25rem;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobileBottomNav {
@@ -638,11 +640,11 @@
     bottom: 0;
     left: 0;
     right: 0;
-    height: 62px;
+    min-height: 60px;
     background-color: var(--bg-surface-elevated);
     border-top: 1px solid var(--border-subtle);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     z-index: 42;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -652,12 +654,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
+    gap: 2px;
     font-size: 0.68rem;
     font-weight: 500;
     color: var(--text-secondary);
     text-decoration: none;
-    padding: 0.35rem 0.2rem;
+    padding: 6px 4px;
     min-width: 0;
   }
 
@@ -673,42 +675,57 @@
 
 @media (max-width: 560px) {
   .topbar {
-    padding: 0 0.5rem;
-    gap: 0.3rem;
+    padding: 0 8px;
+    gap: 4px;
   }
 
   .topbarLeft {
-    flex-shrink: 0;
-    gap: 0.35rem;
+    gap: 4px;
+    min-width: 0;
   }
 
   .topbarRight {
-    gap: 0.2rem;
+    gap: 4px;
+    min-width: 0;
   }
 
   .topbarRight :global(.btn) {
-    padding: 0.24rem 0.4rem;
-    font-size: 0.72rem;
-    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    min-height: 32px;
   }
 
   .brandMark {
     width: 24px;
     height: 24px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 
   .brandLink span:last-child {
-    font-size: 0.85rem;
+    font-size: 0.88rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
+  .dropdownMenu,
+  .themeMenu,
+  .streakMenu,
   .notifMenu {
-    width: min(290px, calc(100vw - 1.5rem));
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
   }
 }
 
 @media (max-width: 480px) {
   .langLabel {
+    display: none;
+  }
+
+  .brandLink span:last-child {
     display: none;
   }
 }

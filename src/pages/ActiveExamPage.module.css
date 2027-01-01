@@ -23,7 +23,9 @@
   --nta-grey-border: #A8A29E;
 
   min-height: 100vh;
+  min-height: 100dvh;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--nta-bg);
@@ -53,7 +55,7 @@
 }
 
 .headerTitle {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.95rem;
   color: #1A1918;
   white-space: nowrap;
@@ -101,7 +103,7 @@
   background-color: #F0EFEA;
   border: 1px solid #B8B3A8;
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.94rem;
   color: #1A1918;
   font-variant-numeric: tabular-nums;
@@ -270,13 +272,13 @@
 
 .qTypeTag {
   font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.14rem 0.45rem;
-  border-radius: 2px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
   background-color: #E5E3DD;
   color: #292524;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .qMarksInfo {
@@ -287,12 +289,12 @@
 
 .markPos {
   color: var(--nta-green);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .markNeg {
   color: var(--nta-red);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* --- QUESTION BODY --- */
@@ -301,6 +303,7 @@
   min-height: 0;
   padding: 1.1rem 1.25rem;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background-color: #FFFFFF;
@@ -311,6 +314,7 @@
   font-size: 0.98rem;
   line-height: 1.65;
   color: #1A1918;
+  overflow-wrap: anywhere;
 }
 
 .optionList {
@@ -753,13 +757,17 @@
   }
 
   .cbtFooter {
-    padding: 0.45rem 0.55rem;
-    gap: 0.4rem;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .footerGroup {
+    gap: 6px;
   }
 
   .ntaBtn {
     font-size: 0.76rem;
-    padding: 0.38rem 0.58rem;
+    padding: 6px 10px;
     min-height: 36px;
   }
 }

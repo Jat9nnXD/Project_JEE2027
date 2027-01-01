@@ -40,19 +40,19 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="grid-4">
         <div className="card">
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Registered Students</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>{counts.students}</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>{counts.students}</div>
         </div>
         <div className="card">
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Attempts</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>{counts.attempts}</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>{counts.attempts}</div>
         </div>
         <div className="card">
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Published Tests</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>{counts.publishedTests}</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>{counts.publishedTests}</div>
         </div>
         <div className="card">
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Active Questions</div>
-          <div style={{ fontSize: '1.6rem', fontWeight: 700 }}>{counts.questions}</div>
+          <div style={{ fontSize: '1.6rem', fontWeight: 600 }}>{counts.questions}</div>
         </div>
       </div>
 

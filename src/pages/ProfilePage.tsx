@@ -465,7 +465,7 @@ export const ProfilePage: React.FC = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '1.6rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   border: '2.5px solid var(--accent-soft)',
                 }}
               >
@@ -609,7 +609,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <History size={14} /> Mock Tests Completed
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '0.25rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 600, marginTop: '0.25rem' }}>
             {loadingStats ? '—' : stats.totalTests}
           </div>
         </div>
@@ -617,7 +617,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <Award size={14} /> Highest Score
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '0.25rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 600, marginTop: '0.25rem' }}>
             {loadingStats ? '—' : stats.totalTests > 0 ? stats.highestScore : '—'}
           </div>
         </div>
@@ -625,7 +625,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <TrendingUp size={14} /> Average Score
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '0.25rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 600, marginTop: '0.25rem' }}>
             {loadingStats ? '—' : stats.totalTests > 0 ? stats.avgScore : '—'}
           </div>
         </div>
@@ -633,7 +633,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <Clock size={14} /> Latest Mock Score
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '0.25rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 600, marginTop: '0.25rem' }}>
             {loadingStats ? '—' : stats.totalTests > 0 ? `${stats.latestScore} / ${stats.latestMax}` : '—'}
           </div>
         </div>
@@ -641,7 +641,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <BookOpen size={14} /> Questions Attempted
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '0.25rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 600, marginTop: '0.25rem' }}>
             {loadingStats ? '—' : stats.totalAttempted}
           </div>
         </div>
@@ -649,7 +649,7 @@ export const ProfilePage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <Target size={14} /> Overall Accuracy
           </div>
-          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 700, marginTop: '0.25rem' }}>
+          <div className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 600, marginTop: '0.25rem' }}>
             {loadingStats ? '—' : stats.totalAttempted > 0 ? `${stats.overallAccuracy}%` : '—'}
           </div>
         </div>

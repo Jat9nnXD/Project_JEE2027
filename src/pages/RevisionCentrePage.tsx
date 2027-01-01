@@ -294,7 +294,7 @@ export const RevisionCentrePage: React.FC = () => {
         <div className="card" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: 180 }}
+            style={{ width: 'auto', minWidth: 160, maxWidth: '100%', flex: '1 1 160px' }}
             value={subjectFilter}
             onChange={(e) => {
               setSubjectFilter(e.target.value);
@@ -308,7 +308,7 @@ export const RevisionCentrePage: React.FC = () => {
 
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: 200 }}
+            style={{ width: 'auto', minWidth: 180, maxWidth: '100%', flex: '1 1 180px' }}
             value={chapterFilter}
             onChange={(e) => setChapterFilter(e.target.value)}
             aria-label="Filter by chapter"

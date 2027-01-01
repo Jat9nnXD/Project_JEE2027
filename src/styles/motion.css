@@ -73,7 +73,7 @@
   align-items: center;
   justify-content: center;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
   border: 1.5px solid var(--border-strong);
   background-color: var(--bg-surface);
@@ -81,8 +81,7 @@
   transition:
     background-color 200ms var(--ease-snappy),
     border-color 200ms var(--ease-snappy),
-    color 200ms var(--ease-snappy),
-    transform 200ms var(--ease-spring);
+    color 200ms var(--ease-snappy);
 }
 
 .step-progress-item.is-active .step-progress-node {
@@ -96,7 +95,6 @@
   background-color: var(--status-success);
   border-color: var(--status-success);
   color: #ffffff;
-  transform: scale(1.04);
 }
 
 .step-progress-line {
@@ -278,11 +276,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 200ms var(--ease-spring);
-}
-
-.pw-meter-rule-met .pw-meter-icon {
-  transform: scale(1.1);
 }
 
 /* 5. Elastic Overscroll Container Hint */

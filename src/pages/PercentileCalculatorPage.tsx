@@ -196,7 +196,7 @@ export const PercentileCalculatorPage: React.FC = () => {
             </a>
             <button type="button" className="btn btn-ghost btn-sm" onClick={handleCopy}>
               {copied ? <Check size={14} color="var(--status-success)" /> : <Copy size={14} />}
-              <span>{copied ? 'Copied!' : 'Copy Result'}</span>
+              <span>{copied ? 'Copied' : 'Copy result'}</span>
             </button>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
