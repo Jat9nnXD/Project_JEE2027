@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp, CalendarCheck, Clock } from 'lucide-react';
+import { FileText, BookOpen, Layers, Bookmark, ArrowRight, TrendingUp, CalendarCheck, Clock, Flame } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import { computeStreak, fetchUserActivityDates, type StreakSummary } from '../lib/streak';
 import type { Result } from '../types/database';
 
 interface ResultWithTest extends Result {
@@ -22,7 +23,21 @@ export const StudentDashboardPage: React.FC = () => {
   const [results, setResults] = useState<ResultWithTest[]>([]);
   const [upcomingMock, setUpcomingMock] = useState<UpcomingMock | null>(null);
   const [plannerProgress, setPlannerProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
+  const [streak, setStreak] = useState<StreakSummary>(() => computeStreak([]));
   const [loading, setLoading] = useState(() => Boolean(supabase && user));
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchUserActivityDates(user.id).then((dates) => {
+      if (!cancelled) {
+        setStreak(computeStreak(dates));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     const client = supabase;
@@ -250,8 +265,8 @@ export const StudentDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Upcoming Mock Test & Daily Study Progress */}
-      <div className="grid-2">
+      {/* Upcoming Mock Test, Daily Study Progress & Study Streak */}
+      <div className="grid-3">
         <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.85rem' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
@@ -314,6 +329,68 @@ export const StudentDashboardPage: React.FC = () => {
             <Link to="/planner" className="btn btn-secondary btn-sm">
               Open Study Planner
             </Link>
+          </div>
+        </div>
+
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '0.85rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Flame size={17} style={{ color: streak.currentStreak > 0 ? '#D97706' : 'var(--text-muted)' }} />
+                <h2 style={{ fontSize: '1.02rem', margin: 0 }}>Study Streak</h2>
+              </div>
+              <span className="badge badge-neutral">Best: {streak.longestStreak}d</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginTop: '0.55rem' }}>
+              <span className="tabular-nums" style={{ fontSize: '1.65rem', fontWeight: 600, lineHeight: 1.1 }}>
+                {streak.currentStreak}
+              </span>
+              <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                {streak.currentStreak === 1 ? 'day in a row' : 'days in a row'}
+              </span>
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(7, 1fr)',
+                gap: '0.3rem',
+                marginTop: '0.75rem',
+              }}
+              aria-label="Last 7 days study streak"
+            >
+              {streak.last7Days.map((day) => (
+                <div
+                  key={day.dateKey}
+                  title={day.dateKey}
+                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.2rem' }}
+                >
+                  <span
+                    style={{
+                      width: 22,
+                      height: 22,
+                      borderRadius: 999,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: day.active ? '#F59E0B' : 'var(--bg-muted)',
+                      border: day.active ? '1px solid #D97706' : '1px solid var(--border-subtle)',
+                      color: day.active ? '#FFFFFF' : 'transparent',
+                      boxShadow: day.isToday
+                        ? '0 0 0 2px var(--bg-surface), 0 0 0 3.5px var(--accent-primary)'
+                        : undefined,
+                    }}
+                  >
+                    {day.active && <Flame size={11} />}
+                  </span>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{day.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            {streak.activeToday
+              ? `${streak.totalActiveDays} total active ${streak.totalActiveDays === 1 ? 'day' : 'days'} logged.`
+              : 'Keep your streak going with a quick practice session today.'}
           </div>
         </div>
       </div>

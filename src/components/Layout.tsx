@@ -27,13 +27,17 @@ import {
   Search,
   RotateCcw,
   MonitorDown,
+  Palette,
+  Check,
+  Flame,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, THEME_PALETTES } from '../context/ThemeContext';
 import { useI18n } from '../i18n';
 import { useToast } from '../context/ToastContext';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { supabase } from '../lib/supabase';
+import { computeStreak, fetchUserActivityDates, type StreakSummary } from '../lib/streak';
 import styles from './Layout.module.css';
 
 interface LayoutProps {
@@ -89,7 +93,7 @@ const QUICK_NAV_ITEMS: SearchHit[] = [
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, profile, isAdmin, isConfigured, signOut } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, palette, toggleTheme, setPalette } = useTheme();
   const { t, locale, setLocale } = useI18n();
   const { showToast } = useToast();
   const { canInstall, promptInstall } = usePwaInstall();
@@ -107,6 +111,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [streakOpen, setStreakOpen] = useState(false);
+  const [streak, setStreak] = useState<StreakSummary>(() => computeStreak([]));
   const [pendingPlannerTasks, setPendingPlannerTasks] = useState<PlannerTaskPreview[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -114,6 +121,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   const notifRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
+  const themeRef = useRef<HTMLDivElement | null>(null);
+  const streakRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -122,6 +131,10 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
+        setThemeMenuOpen(false);
+        setStreakOpen(false);
+        setNotifOpen(false);
+        setProfileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -186,10 +199,29 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       if (profileRef.current && !profileRef.current.contains(target)) {
         setProfileMenuOpen(false);
       }
+      if (themeRef.current && !themeRef.current.contains(target)) {
+        setThemeMenuOpen(false);
+      }
+      if (streakRef.current && !streakRef.current.contains(target)) {
+        setStreakOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    fetchUserActivityDates(user.id).then((dates) => {
+      if (!cancelled) {
+        setStreak(computeStreak(dates));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -318,6 +350,76 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
           </button>
 
+          <div className={styles.popoverWrap} ref={themeRef}>
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={() => {
+                setThemeMenuOpen((prev) => !prev);
+                setStreakOpen(false);
+                setNotifOpen(false);
+                setProfileMenuOpen(false);
+              }}
+              aria-label="Change theme"
+              aria-expanded={themeMenuOpen}
+              title="Themes & Appearance"
+            >
+              <Palette size={17} />
+            </button>
+
+            {themeMenuOpen && (
+              <div className={`${styles.dropdownMenu} ${styles.themeMenu}`} role="dialog" aria-label="Theme changer">
+                <div className={styles.dropdownHeader}>
+                  <strong>Theme &amp; Appearance</strong>
+                </div>
+                <div className={styles.themeModeRow}>
+                  <button
+                    type="button"
+                    className={`${styles.themeModeBtn} ${theme === 'light' ? styles.themeModeBtnActive : ''}`}
+                    onClick={(e) => {
+                      if (theme !== 'light') toggleTheme(e);
+                    }}
+                  >
+                    <Sun size={14} />
+                    <span>Light</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.themeModeBtn} ${theme === 'dark' ? styles.themeModeBtnActive : ''}`}
+                    onClick={(e) => {
+                      if (theme !== 'dark') toggleTheme(e);
+                    }}
+                  >
+                    <Moon size={14} />
+                    <span>Dark</span>
+                  </button>
+                </div>
+                <div className={styles.dropdownDivider} />
+                <div className={styles.paletteList} role="group" aria-label="Color theme">
+                  {THEME_PALETTES.map((item) => {
+                    const isActive = palette === item.id;
+                    const color = theme === 'dark' ? item.darkSwatch : item.swatch;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`${styles.paletteItem} ${isActive ? styles.paletteItemActive : ''}`}
+                        onClick={() => setPalette(item.id)}
+                        aria-pressed={isActive}
+                      >
+                        <span className={styles.paletteSwatchRow}>
+                          <span className={styles.paletteSwatch} style={{ backgroundColor: color }} />
+                          <span>{item.label}</span>
+                        </span>
+                        {isActive && <Check size={14} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
           {canInstall && (
             <button
               type="button"
@@ -340,6 +442,65 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           {user ? (
             <>
+              <div className={styles.popoverWrap} ref={streakRef}>
+                <button
+                  type="button"
+                  className={`${styles.streakBtn} ${streak.currentStreak > 0 ? styles.streakBtnActive : ''}`}
+                  onClick={() => {
+                    setStreakOpen((prev) => !prev);
+                    setThemeMenuOpen(false);
+                    setNotifOpen(false);
+                    setProfileMenuOpen(false);
+                  }}
+                  aria-label={`Study streak: ${streak.currentStreak} days`}
+                  aria-expanded={streakOpen}
+                  title="Daily Study Streak"
+                >
+                  <Flame size={15} />
+                  <span>{streak.currentStreak}d</span>
+                </button>
+
+                {streakOpen && (
+                  <div className={`${styles.dropdownMenu} ${styles.streakMenu}`} role="dialog" aria-label="Study streak">
+                    <div className={styles.dropdownHeader}>
+                      <strong>Study Streak</strong>
+                    </div>
+                    <div className={styles.streakHero}>
+                      <div>
+                        <div className={styles.streakCount}>
+                          {streak.currentStreak} {streak.currentStreak === 1 ? 'day' : 'days'}
+                        </div>
+                        <div className={styles.streakSub}>
+                          Longest: {streak.longestStreak} {streak.longestStreak === 1 ? 'day' : 'days'} · Total: {streak.totalActiveDays}
+                        </div>
+                      </div>
+                      {streak.activeToday && <span className={styles.streakBadge}>Active today</span>}
+                    </div>
+                    <div className={styles.streakWeekRow}>
+                      {streak.last7Days.map((day) => (
+                        <div key={day.dateKey} className={styles.streakDayCell} title={day.dateKey}>
+                          <span
+                            className={`${styles.streakDot} ${day.active ? styles.streakDotActive : ''} ${day.isToday ? styles.streakDotToday : ''}`}
+                          >
+                            {day.active && <Flame size={11} />}
+                          </span>
+                          <span>{day.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className={styles.dropdownDivider} />
+                    <Link
+                      to="/dashboard"
+                      className={styles.dropdownItem}
+                      style={{ color: 'var(--accent-text)', fontWeight: 500 }}
+                      onClick={() => setStreakOpen(false)}
+                    >
+                      View progress on Dashboard
+                    </Link>
+                  </div>
+                )}
+              </div>
+
               <div className={styles.popoverWrap} ref={notifRef}>
                 <button
                   type="button"
@@ -347,6 +508,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   onClick={() => {
                     setNotifOpen((prev) => !prev);
                     setProfileMenuOpen(false);
+                    setThemeMenuOpen(false);
+                    setStreakOpen(false);
                   }}
                   aria-label="Notifications"
                   title="Notifications"
@@ -401,6 +564,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                   onClick={() => {
                     setProfileMenuOpen((prev) => !prev);
                     setNotifOpen(false);
+                    setThemeMenuOpen(false);
+                    setStreakOpen(false);
                   }}
                   aria-label="Account menu"
                 >

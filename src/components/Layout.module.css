@@ -377,6 +377,204 @@
   background-color: var(--border-subtle);
 }
 
+/* Streak pill & popover */
+.streakBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.streakBtn:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.streakBtnActive {
+  color: #D97706;
+  border-color: rgba(217, 119, 6, 0.32);
+  background-color: rgba(217, 119, 6, 0.08);
+}
+
+.streakBtnActive:hover {
+  border-color: rgba(217, 119, 6, 0.5);
+  background-color: rgba(217, 119, 6, 0.14);
+  color: #B45309;
+}
+
+.streakMenu {
+  width: 270px;
+}
+
+.streakHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 0.9rem;
+  gap: 0.75rem;
+}
+
+.streakCount {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.streakSub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.18rem;
+}
+
+.streakBadge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.22rem 0.52rem;
+  border-radius: 999px;
+  background-color: var(--status-success-bg);
+  color: var(--status-success);
+  white-space: nowrap;
+}
+
+.streakWeekRow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3rem;
+  padding: 0.1rem 0.9rem 0.85rem;
+}
+
+.streakDayCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.streakDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+}
+
+.streakDotActive {
+  background-color: #F59E0B;
+  border-color: #D97706;
+  color: #FFFFFF;
+}
+
+.streakDotToday {
+  box-shadow: 0 0 0 2px var(--bg-surface-elevated), 0 0 0 3.5px var(--accent-primary);
+}
+
+/* Theme changer popover */
+.themeMenu {
+  width: 256px;
+}
+
+.themeModeRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  padding: 0.7rem 0.9rem;
+}
+
+.themeModeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.themeModeBtn:hover {
+  background-color: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.themeModeBtnActive {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-soft-border);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.paletteList {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem 0.55rem;
+  gap: 0.15rem;
+}
+
+.paletteItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.48rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.paletteItem:hover {
+  background-color: var(--bg-muted);
+}
+
+.paletteItemActive {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.paletteSwatchRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.paletteSwatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+}
+
 .mobileBottomNav {
   display: none;
 }
