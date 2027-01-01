@@ -38,6 +38,7 @@ import { useToast } from '../context/ToastContext';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { supabase } from '../lib/supabase';
 import { computeStreak, fetchUserActivityDates, type StreakSummary } from '../lib/streak';
+import { preloadRoute, preloadStudentRoutesOnIdle } from '../lib/routePreload';
 import styles from './Layout.module.css';
 
 interface LayoutProps {
@@ -218,10 +219,17 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         setStreak(computeStreak(dates));
       }
     });
+    preloadStudentRoutesOnIdle();
     return () => {
       cancelled = true;
     };
   }, [user]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!user) return;
@@ -677,59 +685,59 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               aria-label="Main navigation"
             >
               <div className={styles.navSectionLabel}>Practice</div>
-              <NavLink to="/dashboard" className={navClass} onClick={closeDrawer} title={t.nav.dashboard}>
+              <NavLink to="/dashboard" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/dashboard')} onFocus={() => preloadRoute('/dashboard')} onTouchStart={() => preloadRoute('/dashboard')} title={t.nav.dashboard}>
                 <LayoutDashboard size={17} />
                 <span className={styles.navLabel}>{t.nav.dashboard}</span>
               </NavLink>
-              <NavLink to="/tests" className={navClass} onClick={closeDrawer} title={t.nav.mockTests}>
+              <NavLink to="/tests" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/tests')} onFocus={() => preloadRoute('/tests')} onTouchStart={() => preloadRoute('/tests')} title={t.nav.mockTests}>
                 <FileText size={17} />
                 <span className={styles.navLabel}>{t.nav.mockTests}</span>
               </NavLink>
-              <NavLink to="/pyqs" className={navClass} onClick={closeDrawer} title="Question Bank / PYQs">
+              <NavLink to="/pyqs" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/pyqs')} onFocus={() => preloadRoute('/pyqs')} onTouchStart={() => preloadRoute('/pyqs')} title="Question Bank / PYQs">
                 <BookOpen size={17} />
                 <span className={styles.navLabel}>Question Bank / PYQs</span>
               </NavLink>
-              <NavLink to="/practice/subject" className={navClass} onClick={closeDrawer} title={t.nav.subjectPractice}>
+              <NavLink to="/practice/subject" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/practice/subject')} onFocus={() => preloadRoute('/practice/subject')} onTouchStart={() => preloadRoute('/practice/subject')} title={t.nav.subjectPractice}>
                 <Layers size={17} />
                 <span className={styles.navLabel}>{t.nav.subjectPractice}</span>
               </NavLink>
-              <NavLink to="/practice/chapter" className={navClass} onClick={closeDrawer} title={t.nav.chapterPractice}>
+              <NavLink to="/practice/chapter" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/practice/chapter')} onFocus={() => preloadRoute('/practice/chapter')} onTouchStart={() => preloadRoute('/practice/chapter')} title={t.nav.chapterPractice}>
                 <Layers size={17} />
                 <span className={styles.navLabel}>{t.nav.chapterPractice}</span>
               </NavLink>
-              <NavLink to="/revision" className={navClass} onClick={closeDrawer} title="Revision Centre">
+              <NavLink to="/revision" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/revision')} onFocus={() => preloadRoute('/revision')} onTouchStart={() => preloadRoute('/revision')} title="Revision Centre">
                 <RotateCcw size={17} />
                 <span className={styles.navLabel}>Revision Centre</span>
               </NavLink>
-              <NavLink to="/bookmarks" className={navClass} onClick={closeDrawer} title={t.nav.bookmarks}>
+              <NavLink to="/bookmarks" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/bookmarks')} onFocus={() => preloadRoute('/bookmarks')} onTouchStart={() => preloadRoute('/bookmarks')} title={t.nav.bookmarks}>
                 <Bookmark size={17} />
                 <span className={styles.navLabel}>{t.nav.bookmarks}</span>
               </NavLink>
 
               <div className={styles.navSectionLabel}>Insights &amp; Plan</div>
-              <NavLink to="/analytics" className={navClass} onClick={closeDrawer} title={t.nav.analytics}>
+              <NavLink to="/analytics" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/analytics')} onFocus={() => preloadRoute('/analytics')} onTouchStart={() => preloadRoute('/analytics')} title={t.nav.analytics}>
                 <BarChart3 size={17} />
                 <span className={styles.navLabel}>{t.nav.analytics}</span>
               </NavLink>
-              <NavLink to="/planner" className={navClass} onClick={closeDrawer} title="Study Planner">
+              <NavLink to="/planner" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/planner')} onFocus={() => preloadRoute('/planner')} onTouchStart={() => preloadRoute('/planner')} title="Study Planner">
                 <CalendarCheck size={17} />
                 <span className={styles.navLabel}>Study Planner</span>
               </NavLink>
-              <NavLink to="/leaderboard" className={navClass} onClick={closeDrawer} title="Leaderboard">
+              <NavLink to="/leaderboard" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/leaderboard')} onFocus={() => preloadRoute('/leaderboard')} onTouchStart={() => preloadRoute('/leaderboard')} title="Leaderboard">
                 <Trophy size={17} />
                 <span className={styles.navLabel}>Leaderboard</span>
               </NavLink>
-              <NavLink to="/history" className={navClass} onClick={closeDrawer} title={t.nav.history}>
+              <NavLink to="/history" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/history')} onFocus={() => preloadRoute('/history')} onTouchStart={() => preloadRoute('/history')} title={t.nav.history}>
                 <History size={17} />
                 <span className={styles.navLabel}>{t.nav.history}</span>
               </NavLink>
 
               <div className={styles.navSectionLabel}>Account</div>
-              <NavLink to="/profile" className={navClass} onClick={closeDrawer} title={t.nav.profile}>
+              <NavLink to="/profile" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/profile')} onFocus={() => preloadRoute('/profile')} onTouchStart={() => preloadRoute('/profile')} title={t.nav.profile}>
                 <User size={17} />
                 <span className={styles.navLabel}>{t.nav.profile}</span>
               </NavLink>
-              <NavLink to="/settings" className={navClass} onClick={closeDrawer} title={t.nav.settings}>
+              <NavLink to="/settings" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/settings')} onFocus={() => preloadRoute('/settings')} onTouchStart={() => preloadRoute('/settings')} title={t.nav.settings}>
                 <Settings size={17} />
                 <span className={styles.navLabel}>{t.nav.settings}</span>
               </NavLink>
@@ -737,7 +745,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               {isAdmin && (
                 <>
                   <div className={styles.navSectionLabel}>Administration</div>
-                  <NavLink to="/admin" className={navClass} onClick={closeDrawer} title={t.nav.admin}>
+                  <NavLink to="/admin" className={navClass} onClick={closeDrawer} onMouseEnter={() => preloadRoute('/admin')} onFocus={() => preloadRoute('/admin')} onTouchStart={() => preloadRoute('/admin')} title={t.nav.admin}>
                     <ShieldCheck size={17} />
                     <span className={styles.navLabel}>{t.nav.admin}</span>
                   </NavLink>
@@ -785,23 +793,23 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {user && (
         <nav className={styles.mobileBottomNav} aria-label="Mobile quick navigation">
-          <NavLink to="/dashboard" className={mobileNavClass}>
+          <NavLink to="/dashboard" className={mobileNavClass} onTouchStart={() => preloadRoute('/dashboard')}>
             <LayoutDashboard size={18} />
             <span>Home</span>
           </NavLink>
-          <NavLink to="/tests" className={mobileNavClass}>
+          <NavLink to="/tests" className={mobileNavClass} onTouchStart={() => preloadRoute('/tests')}>
             <FileText size={18} />
             <span>Tests</span>
           </NavLink>
-          <NavLink to="/pyqs" className={mobileNavClass}>
+          <NavLink to="/pyqs" className={mobileNavClass} onTouchStart={() => preloadRoute('/pyqs')}>
             <BookOpen size={18} />
             <span>PYQs</span>
           </NavLink>
-          <NavLink to="/planner" className={mobileNavClass}>
+          <NavLink to="/planner" className={mobileNavClass} onTouchStart={() => preloadRoute('/planner')}>
             <CalendarCheck size={18} />
             <span>Planner</span>
           </NavLink>
-          <NavLink to="/analytics" className={mobileNavClass}>
+          <NavLink to="/analytics" className={mobileNavClass} onTouchStart={() => preloadRoute('/analytics')}>
             <BarChart3 size={18} />
             <span>Analytics</span>
           </NavLink>

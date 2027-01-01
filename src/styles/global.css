@@ -76,18 +76,18 @@ textarea,
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.994);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes sectionGlide {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
@@ -149,29 +149,29 @@ textarea,
 }
 
 .page-enter {
-  animation: pageEnter var(--dur-slow) var(--ease-fluid) both;
+  animation: pageEnter 220ms var(--ease-fluid) both;
   will-change: transform, opacity;
 }
 
-/* Silky staggered cascade for top-level dashboard & page sections */
-.page-enter > div > *:nth-child(1) { animation: sectionGlide 340ms var(--ease-fluid) 20ms both; }
-.page-enter > div > *:nth-child(2) { animation: sectionGlide 360ms var(--ease-fluid) 60ms both; }
-.page-enter > div > *:nth-child(3) { animation: sectionGlide 380ms var(--ease-fluid) 100ms both; }
-.page-enter > div > *:nth-child(4) { animation: sectionGlide 400ms var(--ease-fluid) 140ms both; }
-.page-enter > div > *:nth-child(5) { animation: sectionGlide 420ms var(--ease-fluid) 180ms both; }
-.page-enter > div > *:nth-child(6) { animation: sectionGlide 440ms var(--ease-fluid) 210ms both; }
+/* Crisp staggered glide for top-level page sections */
+.page-enter > div > *:nth-child(1) { animation: sectionGlide 220ms var(--ease-fluid) 0ms both; }
+.page-enter > div > *:nth-child(2) { animation: sectionGlide 230ms var(--ease-fluid) 28ms both; }
+.page-enter > div > *:nth-child(3) { animation: sectionGlide 240ms var(--ease-fluid) 56ms both; }
+.page-enter > div > *:nth-child(4) { animation: sectionGlide 250ms var(--ease-fluid) 84ms both; }
+.page-enter > div > *:nth-child(5) { animation: sectionGlide 260ms var(--ease-fluid) 112ms both; }
+.page-enter > div > *:nth-child(6) { animation: sectionGlide 270ms var(--ease-fluid) 140ms both; }
 
 .route-loader {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2.5px;
   background-color: var(--accent-primary);
   transform-origin: left center;
   z-index: 9999;
   pointer-events: none;
-  animation: topProgress 1.2s var(--ease-snappy) forwards;
+  animation: topProgress 900ms var(--ease-snappy) forwards;
 }
 
 /* Typography */
@@ -300,21 +300,29 @@ p {
   border-radius: var(--radius-card);
   padding: 20px;
   box-shadow: var(--shadow-sm);
+  transition:
+    background-color 220ms var(--ease-standard),
+    border-color 200ms var(--ease-standard),
+    box-shadow 200ms var(--ease-standard);
 }
 
 .card-interactive {
   transition:
-    background-color 160ms var(--ease-standard),
-    border-color 160ms var(--ease-standard);
+    transform 180ms var(--ease-fluid),
+    background-color 180ms var(--ease-standard),
+    border-color 180ms var(--ease-standard),
+    box-shadow 200ms var(--ease-standard);
 }
 
 .card-interactive:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translate3d(0, -1px, 0);
   text-decoration: none;
 }
 
 .card-interactive:active {
-  transform: scale(0.995);
+  transform: translate3d(0, 0, 0) scale(0.992);
 }
 
 .card-header {

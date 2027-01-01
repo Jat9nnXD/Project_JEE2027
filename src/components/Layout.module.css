@@ -661,6 +661,11 @@
     text-decoration: none;
     padding: 6px 4px;
     min-width: 0;
+    transition: color 180ms var(--ease-fluid), transform 140ms var(--ease-fluid);
+  }
+
+  .mobileBottomItem:active {
+    transform: scale(0.92);
   }
 
   .mobileBottomItem:hover {
